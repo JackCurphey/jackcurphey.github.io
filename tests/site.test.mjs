@@ -108,3 +108,28 @@ test('keyboard and screen reader basics', () => {
   assert.match(js, /aria-activedescendant/, 'active command is not announced');
   assert.match(js, /lastFocus\??\.focus\(\)/, 'focus is not restored when the menu closes');
 });
+
+// --- Field Note 02 (Botsmith) and the rocket ---
+test('Field Note 02: Botsmith', () => {
+  const html = page(), text = textOf(html);
+  assert.match(html, /id="note-02"/, 'no element with id note-02');
+  assert.match(html, /<tr[^>]*>(?:(?!<\/tr>)[\s\S])*<a href="#note-02">Botsmith<\/a>/, 'no Index row linking to note-02');
+  assert.match(html, /href="https:\/\/github\.com\/JackCurphey\/botsmith"/, 'no link to the Botsmith repo');
+  assert.ok(text.includes('little personal project'), "missing Jack's origin line");
+  assert.ok(text.includes('Early'), 'status should say it is early');
+  assert.ok(!/setup page|download/i.test(text.slice(text.indexOf('Field Note 02'))), 'planned-but-unbuilt features described');
+  assert.match(html, /Field Note 01 \/ 02/, 'note 01 label still says / 01');
+  assert.match(html, /Field Note 02 \/ 02/, 'note 02 label missing');
+  assert.ok(text.includes('02 entries'), 'index count not updated');
+});
+
+test('rocket: still drawing shows the transfer, script flies it', () => {
+  const html = page();
+  const fig = html.match(/<div class="fig[^"]*"[\s\S]*?<\/div>\s*<\/section>/)[0];
+  assert.match(fig, /id="still-transfer"/, 'no transfer path in the still drawing');
+  assert.match(fig, /id="still-rocket"/, 'no rocket in the still drawing');
+  const js = modules().join('\n');
+  assert.match(js, /function keplerE\(/, 'transfer does not follow Kepler timing');
+  assert.match(js, /function rocketAt\(/, 'no rocket position function');
+  assert.match(js, /id="phase"|getElementById\('phase'\)/, 'no mission phase readout');
+});
