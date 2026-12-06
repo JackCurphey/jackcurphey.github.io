@@ -1,6 +1,6 @@
 # jackcurphey.com "Field manual" portfolio: short design
 
-Status: draft for Jack's approval (2026-12-06). Size: a small project.
+Status: approved by Jack 2026-12-06 ("I approve the design"), with old files moved to an archive folder. Size: a small project.
 
 ## Intent
 
@@ -55,9 +55,7 @@ For the build, plain HTML, CSS and JavaScript with no build tool was my call. Th
 
 ## Calls I made (for Jack to check)
 
-1. **The old page is replaced.**
-   - The old images (`moon.jpg`, `space.jpg`, `normal.jpg`), the old `css/` and `js/` folders, `package.json`, `package-lock.json`, and the 1,161 committed `node_modules` files are all removed. The favicon `IMG_4304.jpg` is also removed, and a small "JC" icon replaces it.
-   - **This deletes files, so it needs your yes.** Everything stays in git history either way.
+1. **Old files are moved, not deleted (Jack: "I just don't want the rest of the files deleted. If we can just store them somewhere else for now").** Everything from the 2022 site moves, unchanged, into `archive/2022/` in this repo: `index.html`, `css/`, `js/`, the images (`moon.jpg`, `space.jpg`, `normal.jpg`, `IMG_4304.jpg`), `package.json`, `package-lock.json` and `node_modules/`. The new page then takes the root `index.html`, with its own small "JC" icon.
 2. **Fonts come from Google Fonts by link,** not stored in the repo. It's simpler, but each visitor's browser contacts Google.
 3. **Checks without new tools.** Small automated checks use Node's built-in test runner, so nothing is installed. They confirm:
    - no placeholder text is left;
