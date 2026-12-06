@@ -64,3 +64,47 @@ test('icon', () => {
   assert.ok(existsSync(join(root, 'favicon.svg')), 'favicon.svg is missing');
   assert.match(page(), /<link[^>]+rel="icon"[^>]+href="favicon\.svg"/);
 });
+
+// --- final review fixes ---
+const css = () => (page().match(/<style>([\s\S]*?)<\/style>/) || [, ''])[1];
+const modules = () => [...page().matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map(m => m[1]);
+
+test('visible without JS: reveal hides only under a JS guard', () => {
+  const unguarded = css().match(/(^|[{}])\s*\.reveal\s*\{[^}]*opacity:\s*0/);
+  assert.equal(unguarded, null, '.reveal is hidden even when JavaScript never runs');
+  assert.match(page(), /<head>[\s\S]*<script>[^<]*classList\.add\('js'\)[\s\S]*<\/head>/, 'no early non-module script adding the js class');
+});
+
+test('a failed three.js download cannot break the menu or reveals', () => {
+  const mods = modules();
+  const ui = mods.find(m => m.includes('cmdk'));
+  assert.ok(ui, 'no module containing the command menu');
+  assert.ok(!/from 'three'/.test(ui), 'the command menu shares a module with the three.js import');
+  assert.ok(/IntersectionObserver/.test(ui), 'reveal code is not in the UI module');
+});
+
+test('Tweet Inbox claims match the extension', () => {
+  const text = textOf(page()).toLowerCase();
+  assert.ok(!text.includes('lets you unsave'), 'the panel does not unsave (unsave is on the save button in X)');
+  assert.ok(!text.includes('slides over'), 'the panel does not slide');
+});
+
+test('reduce motion is honoured in script', () => {
+  const js = modules().join('\n');
+  assert.ok(!/behavior:\s*'smooth'/.test(js), 'smooth scrolling ignores reduce motion');
+  assert.match(js, /if \(!reduce\) addEventListener\('mousemove'/, 'mouse-follow ignores reduce motion');
+  assert.match(js, /if \(!reduce\) requestAnimationFrame\(tick\)/, 'render loop keeps running under reduce motion');
+});
+
+test('keyboard and screen reader basics', () => {
+  const html = page();
+  assert.match(html, /<button[^>]*id="kbtn"/, 'the ⌘K key is not a button');
+  assert.match(html, /<tr[^>]*>(?:(?!<\/tr>)[\s\S])*<a href="#note-01"/, 'the Index row has no real link');
+  assert.match(html, /role="dialog"[^>]*aria-modal="true"/, 'command menu is not aria-modal');
+  assert.match(html, /<input id="cmdk-in"[^>]*aria-label="/, 'command input has no label');
+  assert.match(html, /<ul id="cmdk-list"[^>]*role="listbox"/, 'command list is not a listbox');
+  const js = modules().join('\n');
+  assert.match(js, /role', 'option'|role="option"/, 'commands are not options');
+  assert.match(js, /aria-activedescendant/, 'active command is not announced');
+  assert.match(js, /lastFocus\??\.focus\(\)/, 'focus is not restored when the menu closes');
+});

@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en">
 <head>
+<script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__uiReady)document.documentElement.classList.remove('js')},3000)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Jack Curphey — Field Notes</title>
@@ -33,7 +34,7 @@
   .wrap { padding: 0 var(--pad); max-width: 1440px; margin: 0 auto; }
   .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
   .row .red { color: var(--red); }
-  kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--ink); border-radius: 4px; padding: 2px 6px; background: transparent; cursor: pointer; }
+  .kbd { color: var(--ink); font-family: var(--mono); font-size: 11px; border: 1px solid var(--ink); border-radius: 4px; padding: 2px 6px; background: transparent; cursor: pointer; }
 
   /* hero */
   .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: var(--pad); min-height: calc(100vh - 49px); border-bottom: 1px solid var(--rule); }
@@ -61,7 +62,9 @@
   td.t { font-size: clamp(22px, 2.4vw, 34px); font-weight: 600; letter-spacing: -.02em; }
   tr.link { cursor: pointer; transition: background .2s; }
   tr.link:hover { background: var(--paper-2); }
-  tr.link:hover td.t { color: var(--red); }
+  tr.link:hover td.t, tr.link td.t a:focus-visible { color: var(--red); }
+  td.t a { text-decoration: none; }
+  :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
   tr.empty td { color: var(--ink-2); }
 
   /* field note poster */
@@ -99,9 +102,10 @@
   .cmdk li .mono { opacity: .6; }
   .cmdk .hint { padding: 10px 20px; border-top: 1px solid var(--ink); color: var(--ink-2); }
 
-  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
-  .reveal.in { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+  .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+  .js .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+  @media (prefers-reduced-motion: reduce) { .js .reveal { opacity: 1; transform: none; transition: none; } }
 
   @media (max-width: 860px) {
     .hero { grid-template-columns: 1fr; min-height: 0; }
@@ -120,7 +124,7 @@
   <div class="row mono">
     <span>JC <span class="red">/</span> Field Notes</span>
     <span class="hide-sm">Vol. 01 — Dec 2026</span>
-    <span><kbd id="kbtn">⌘K</kbd></span>
+    <span><button type="button" class="kbd" id="kbtn" aria-label="Open command menu" aria-haspopup="dialog">⌘K</button></span>
   </div>
 
   <section class="hero">
@@ -160,7 +164,7 @@
   </div>
   <table>
     <tr class="mono"><th>No.</th><th>Project</th><th class="hide-sm">Kind</th><th>Year</th></tr>
-    <tr class="link" data-go="#note-01"><td class="n">01</td><td class="t">Tweet Inbox</td><td class="mono hide-sm">Chrome extension</td><td class="mono">2026</td></tr>
+    <tr class="link" data-go="#note-01"><td class="n">01</td><td class="t"><a href="#note-01">Tweet Inbox</a></td><td class="mono hide-sm">Chrome extension</td><td class="mono">2026</td></tr>
     <tr class="empty"><td class="n">02</td><td class="t">—</td><td class="mono hide-sm">Next field note</td><td class="mono">—</td></tr>
   </table>
 
@@ -194,7 +198,8 @@
           <span class="mono">Design notes</span>
           <p><b>A button inside X.</b> One click saves a tweet — its text and images — into a folder on your own computer.</p>
           <p><b>Written for agents to read.</b> The folder carries its own instructions, so an AI agent can triage everything you saved.</p>
-          <p><b>The inbox opens inside X.</b> A panel slides over the timeline, matches X's theme, and lets you unsave.</p>
+          <p><b>The inbox opens inside X.</b> A panel opens over X's middle column and matches X's theme.</p>
+          <p><b>Saved by mistake?</b> Unsave from the same button on the tweet, and its files leave the folder.</p>
         </div>
       </div>
       <div>
@@ -223,12 +228,66 @@
   </footer>
 </div>
 
-<div class="cmdk-back" id="cmdk"><div class="cmdk" role="dialog" aria-label="Command menu">
-  <input id="cmdk-in" placeholder="Type a command…" autocomplete="off">
-  <ul id="cmdk-list"></ul>
+<div class="cmdk-back" id="cmdk"><div class="cmdk" role="dialog" aria-modal="true" aria-label="Command menu">
+  <input id="cmdk-in" aria-label="Search commands" placeholder="Type a command…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="cmdk-list">
+  <ul id="cmdk-list" role="listbox" aria-label="Commands"></ul>
   <div class="hint mono">↑↓ to move · Enter to go · Esc to close</div>
 </div></div>
 
+<script type="module">
+/* page UI: no imports, so a failed three.js download can't break it */
+window.__uiReady = true;
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const behavior = reduce ? 'auto' : 'smooth';
+
+/* ---------- reveal + counters ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+const co = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; co.unobserve(e.target);
+  const end = +e.target.dataset.count, t0 = performance.now(), dur = reduce ? 0 : 1400;
+  (function step(now) { const p = dur ? Math.min(1, (now - t0) / dur) : 1; e.target.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); })(t0);
+}), { threshold: .5 });
+document.querySelectorAll('[data-count]').forEach(el => { if (!reduce) el.textContent = '0'; co.observe(el); });
+document.querySelectorAll('tr.link').forEach(row => row.addEventListener('click', e => { if (!e.target.closest('a')) row.querySelector('a').click(); }));
+
+/* ---------- command menu ---------- */
+const cmds = [
+  { label: 'Field Note 01 — Tweet Inbox', tag: 'Go', run: () => document.getElementById('note-01').scrollIntoView({ behavior }) },
+  { label: 'Index', tag: 'Go', run: () => document.querySelector('.section-head').scrollIntoView({ behavior }) },
+  { label: 'GitHub', tag: 'Open', run: () => open('https://github.com/JackCurphey', '_blank') },
+  { label: 'Back to top', tag: 'Go', run: () => scrollTo({ top: 0, behavior }) },
+  { label: 'Copy link to this page', tag: 'Copy', run: () => navigator.clipboard?.writeText(location.href) },
+];
+const back = document.getElementById('cmdk'), input = document.getElementById('cmdk-in'), list = document.getElementById('cmdk-list');
+let shown = cmds, active = 0, lastFocus = null;
+function render() {
+  list.innerHTML = '';
+  shown.forEach((c, i) => {
+    const li = document.createElement('li');
+    li.id = 'cmd-' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', String(i === active));
+    if (i === active) li.className = 'active';
+    li.innerHTML = `<span>${c.label}</span><span class="mono">${c.tag}</span>`;
+    li.onclick = () => { close(); c.run(); };
+    list.append(li);
+  });
+  if (shown.length) input.setAttribute('aria-activedescendant', 'cmd-' + active); else input.removeAttribute('aria-activedescendant');
+}
+function openMenu() { lastFocus = document.activeElement; back.classList.add('open'); input.value = ''; shown = cmds; active = 0; render(); input.focus(); }
+function close() { back.classList.remove('open'); lastFocus?.focus(); }
+input.addEventListener('input', () => { const q = input.value.toLowerCase(); shown = cmds.filter(c => c.label.toLowerCase().includes(q)); active = 0; render(); });
+addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); back.classList.contains('open') ? close() : openMenu(); return; }
+  if (!back.classList.contains('open')) return;
+  if (e.key === 'Escape') close();
+  if (e.key === 'Tab') { e.preventDefault(); input.focus(); }
+  if (!shown.length) return;
+  if (e.key === 'ArrowDown') { active = (active + 1) % shown.length; render(); e.preventDefault(); }
+  if (e.key === 'ArrowUp') { active = (active - 1 + shown.length) % shown.length; render(); e.preventDefault(); }
+  if (e.key === 'Enter' && shown[active]) { const c = shown[active]; close(); c.run(); }
+});
+back.addEventListener('click', e => { if (e.target === back) close(); });
+document.getElementById('kbtn').onclick = openMenu;
+</script>
 <script type="module">
 import * as THREE from 'three';
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -280,15 +339,16 @@ system.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ticks
 system.add(ring(6, faint));
 
 function resize() { const { clientWidth: w, clientHeight: h } = canvas.parentElement; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); camera.position.z = w / h < 1 ? 17 : 13; }
-addEventListener('resize', resize); resize();
+addEventListener('resize', () => { resize(); if (reduce) tick(); }); resize();
 
 let drag = null, rotY = 0, velY = 0, tx = 0, ty = 0;
 canvas.addEventListener('pointerdown', e => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', e => { if (drag !== null) { velY = (e.clientX - drag) * .004; drag = e.clientX; } });
+canvas.addEventListener('pointermove', e => { if (drag !== null) { velY = (e.clientX - drag) * .004; drag = e.clientX; if (reduce) { rotY += velY; velY = 0; tick(); } } });
 canvas.addEventListener('pointerup', () => drag = null);
-addEventListener('mousemove', e => { tx = (e.clientX / innerWidth - .5) * .25; ty = (e.clientY / innerHeight - .5) * .25; });
+canvas.addEventListener('pointercancel', () => drag = null);
+if (!reduce) addEventListener('mousemove', e => { tx = (e.clientX / innerWidth - .5) * .25; ty = (e.clientY / innerHeight - .5) * .25; });
 const clock = new THREE.Clock();
-(function tick() {
+function tick() {
   const t = reduce ? 4 : clock.getElapsedTime();
   orbits.forEach(o => { const a = o.phase + t * o.speed; o.dot.position.set(Math.cos(a) * o.r, Math.sin(a) * o.r, 0); });
   planet.rotation.z = t * .1;
@@ -297,45 +357,10 @@ const clock = new THREE.Clock();
   scene.rotation.x += (ty - scene.rotation.x) * .05; scene.rotation.y += (tx - scene.rotation.y) * .05;
   renderer.render(scene, camera);
   document.getElementById('clock').textContent = 'T+' + t.toFixed(1).padStart(6, '0');
-  requestAnimationFrame(tick);
-})();
+  if (!reduce) requestAnimationFrame(tick);
 }
-
-/* ---------- reveal + counters ---------- */
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
-document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-const co = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; co.unobserve(e.target);
-  const end = +e.target.dataset.count, t0 = performance.now(), dur = reduce ? 0 : 1400;
-  (function step(now) { const p = dur ? Math.min(1, (now - t0) / dur) : 1; e.target.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); })(t0);
-}), { threshold: .5 });
-document.querySelectorAll('[data-count]').forEach(el => { if (!reduce) el.textContent = '0'; co.observe(el); });
-document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => document.querySelector(el.dataset.go).scrollIntoView({ behavior: 'smooth' })));
-
-/* ---------- command menu ---------- */
-const cmds = [
-  { label: 'Field Note 01 — Tweet Inbox', tag: 'Go', run: () => document.getElementById('note-01').scrollIntoView({ behavior: 'smooth' }) },
-  { label: 'Index', tag: 'Go', run: () => document.querySelector('.section-head').scrollIntoView({ behavior: 'smooth' }) },
-  { label: 'GitHub', tag: 'Open', run: () => open('https://github.com/JackCurphey', '_blank') },
-  { label: 'Back to top', tag: 'Go', run: () => scrollTo({ top: 0, behavior: 'smooth' }) },
-  { label: 'Copy link to this page', tag: 'Copy', run: () => navigator.clipboard?.writeText(location.href) },
-];
-const back = document.getElementById('cmdk'), input = document.getElementById('cmdk-in'), list = document.getElementById('cmdk-list');
-let shown = cmds, active = 0;
-function render() { list.innerHTML = ''; shown.forEach((c, i) => { const li = document.createElement('li'); if (i === active) li.className = 'active';
-  li.innerHTML = `<span>${c.label}</span><span class="mono">${c.tag}</span>`; li.onclick = () => { close(); c.run(); }; list.append(li); }); }
-function openMenu() { back.classList.add('open'); input.value = ''; shown = cmds; active = 0; render(); input.focus(); }
-function close() { back.classList.remove('open'); }
-input.addEventListener('input', () => { const q = input.value.toLowerCase(); shown = cmds.filter(c => c.label.toLowerCase().includes(q)); active = 0; render(); });
-addEventListener('keydown', e => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); back.classList.contains('open') ? close() : openMenu(); return; }
-  if (!back.classList.contains('open')) return;
-  if (e.key === 'Escape') close();
-  if (e.key === 'ArrowDown') { active = (active + 1) % shown.length; render(); e.preventDefault(); }
-  if (e.key === 'ArrowUp') { active = (active - 1 + shown.length) % shown.length; render(); e.preventDefault(); }
-  if (e.key === 'Enter' && shown[active]) { const c = shown[active]; close(); c.run(); }
-});
-back.addEventListener('click', e => { if (e.target === back) close(); });
-document.getElementById('kbtn').onclick = openMenu;
+tick();
+}
 </script>
 </body>
 </html>
