@@ -29,6 +29,9 @@ test('reads without JS', () => {
   assert.match(html, /<tr[^>]*>(?:(?!<\/tr>)[\s\S])*Tweet Inbox/, 'no index row for Tweet Inbox');
   assert.match(html, /id="note-01"/, 'no element with id note-01');
   assert.match(html, /github\.com\/JackCurphey/, 'no GitHub link');
+  const counts = [...html.matchAll(/data-count="(\d+)"[^>]*>([^<]*)</g)];
+  assert.ok(counts.length > 0, 'no counters found');
+  for (const [, n, shown] of counts) assert.equal(shown.trim(), n, `counter shows "${shown}" without JS, should show ${n}`);
 });
 
 test('Fig. 1 still image', () => {

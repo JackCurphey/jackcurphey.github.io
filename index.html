@@ -1,0 +1,341 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Jack Curphey — Field Notes</title>
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="Jack Curphey — field notes from things I build.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F1ECE1;
+    --paper-2: #E8E2D4;
+    --ink: #141413;
+    --ink-2: #6B675E;
+    --rule: #141413;
+    --red: #E8412C;
+    --mono: "IBM Plex Mono", ui-monospace, monospace;
+    --sans: "Inter Tight", system-ui, sans-serif;
+    --pad: clamp(20px, 4vw, 56px);
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html { background: var(--paper); color: var(--ink); }
+  body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
+  body::after { /* film grain */
+    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: .22; mix-blend-mode: multiply;
+    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+  }
+  a { color: inherit; }
+  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
+  .wrap { padding: 0 var(--pad); max-width: 1440px; margin: 0 auto; }
+  .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
+  .row .red { color: var(--red); }
+  kbd { font-family: var(--mono); font-size: 11px; border: 1px solid var(--ink); border-radius: 4px; padding: 2px 6px; background: transparent; cursor: pointer; }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: var(--pad); min-height: calc(100vh - 49px); border-bottom: 1px solid var(--rule); }
+  .hero-text { display: flex; flex-direction: column; justify-content: space-between; padding: clamp(32px, 6vh, 80px) 0 32px; }
+  h1 { font-weight: 800; font-size: clamp(56px, 9.5vw, 156px); line-height: .88; letter-spacing: -.045em; }
+  h1 .grey { color: var(--ink-2); font-weight: 600; }
+  .lede { max-width: 34ch; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.4; margin-top: 32px; }
+  .placeholder { background: var(--paper-2); outline: 1px dashed var(--ink-2); padding: 0 4px; }
+  .hero-meta { display: grid; grid-template-columns: repeat(3, auto); gap: 8px 40px; justify-content: start; margin-top: 40px; }
+  .hero-meta dt { color: var(--ink-2); }
+  .fig { position: relative; border-left: 1px solid var(--rule); }
+  .fig-still { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .fig.webgl .fig-still { display: none; }
+  #orbit { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+  .fig .cap { position: absolute; left: 20px; right: 20px; display: flex; justify-content: space-between; }
+  .fig .cap.top { top: 18px; } .fig .cap.bot { bottom: 18px; }
+
+  /* index */
+  .section-head { display: flex; justify-content: space-between; align-items: baseline; padding: 64px 0 20px; border-bottom: 1px solid var(--rule); }
+  .section-head h2 { font-size: clamp(32px, 4vw, 56px); letter-spacing: -.035em; font-weight: 800; }
+  table { width: 100%; border-collapse: collapse; }
+  td, th { text-align: left; padding: 18px 0; border-bottom: 1px solid var(--rule); font-weight: 400; vertical-align: baseline; }
+  th { padding: 10px 0; }
+  td.n { font-family: var(--mono); width: 8ch; }
+  td.t { font-size: clamp(22px, 2.4vw, 34px); font-weight: 600; letter-spacing: -.02em; }
+  tr.link { cursor: pointer; transition: background .2s; }
+  tr.link:hover { background: var(--paper-2); }
+  tr.link:hover td.t { color: var(--red); }
+  tr.empty td { color: var(--ink-2); }
+
+  /* field note poster */
+  .note { margin: 64px 0; border: 1px solid var(--rule); }
+  .note-grid { display: grid; grid-template-columns: 1fr 1fr; }
+  .note-grid > div { padding: clamp(20px, 3vw, 40px); }
+  .note-grid > div + div { border-left: 1px solid var(--rule); }
+  .note h3 { font-size: clamp(44px, 6.4vw, 104px); font-weight: 800; letter-spacing: -.045em; line-height: .9; margin: 28px 0 32px; }
+  .note h3 .grey { color: var(--ink-2); font-weight: 600; }
+  .diagram { width: 100%; height: auto; display: block; margin: 8px 0 24px; }
+  .notes-block { border-top: 1px solid var(--rule); padding-top: 16px; margin-top: 16px; }
+  .notes-block p { font-size: 17px; line-height: 1.5; max-width: 46ch; margin-top: 10px; }
+  .notes-block p b { font-weight: 600; }
+  .stats { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); margin-top: 24px; }
+  .stats > div { padding-top: 16px; }
+  .big { font-size: clamp(72px, 9vw, 144px); font-weight: 800; letter-spacing: -.06em; line-height: .9; margin-top: 8px; }
+  .big.red { color: var(--red); }
+  .spec { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .chip { font-family: var(--mono); font-size: 12px; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 12px; }
+  .note-foot { display: flex; justify-content: space-between; padding: 12px clamp(20px, 3vw, 40px); border-top: 1px solid var(--rule); }
+
+  footer { padding: 64px 0 40px; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 24px; }
+  footer .huge { font-size: clamp(40px, 5vw, 80px); font-weight: 800; letter-spacing: -.045em; line-height: .9; }
+  .pill { display: inline-flex; align-items: center; gap: 10px; background: var(--ink); color: var(--paper); text-decoration: none; border-radius: 999px; padding: 14px 22px; font-weight: 600; margin-top: 24px; }
+  .pill:hover { background: var(--red); }
+
+  /* command menu */
+  .cmdk-back { position: fixed; inset: 0; background: rgba(20,20,19,.25); display: none; z-index: 60; align-items: flex-start; justify-content: center; padding-top: 18vh; }
+  .cmdk-back.open { display: flex; }
+  .cmdk { width: min(560px, 92vw); background: var(--paper); border: 1px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); }
+  .cmdk input { width: 100%; border: 0; border-bottom: 1px solid var(--ink); background: transparent; font: 500 18px var(--sans); padding: 18px 20px; outline: none; color: var(--ink); }
+  .cmdk ul { list-style: none; max-height: 320px; overflow: auto; }
+  .cmdk li { display: flex; justify-content: space-between; padding: 12px 20px; cursor: pointer; font-size: 16px; }
+  .cmdk li.active { background: var(--ink); color: var(--paper); }
+  .cmdk li .mono { opacity: .6; }
+  .cmdk .hint { padding: 10px 20px; border-top: 1px solid var(--ink); color: var(--ink-2); }
+
+  .reveal { opacity: 0; transform: translateY(16px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
+  .reveal.in { opacity: 1; transform: none; }
+  @media (prefers-reduced-motion: reduce) { .reveal { opacity: 1; transform: none; transition: none; } }
+
+  @media (max-width: 860px) {
+    .hero { grid-template-columns: 1fr; min-height: 0; }
+    .fig { border-left: 0; border-top: 1px solid var(--rule); height: 70vw; }
+    .note-grid { grid-template-columns: 1fr; }
+    .note-grid > div + div { border-left: 0; border-top: 1px solid var(--rule); }
+    footer { grid-template-columns: 1fr; }
+    .hide-sm { display: none; }
+  }
+</style>
+<script type="importmap">{ "imports": { "three": "https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js" } }</script>
+</head>
+<body>
+
+<div class="wrap">
+  <div class="row mono">
+    <span>JC <span class="red">/</span> Field Notes</span>
+    <span class="hide-sm">Vol. 01 — Dec 2026</span>
+    <span><kbd id="kbtn">⌘K</kbd></span>
+  </div>
+
+  <section class="hero">
+    <div class="hero-text">
+      <div>
+        <h1 class="reveal">Jack<br>Curphey.<br><span class="grey">Field notes.</span></h1>
+        <p class="lede reveal"><span class="placeholder">[One or two lines about you, in your words]</span></p>
+      </div>
+      <dl class="hero-meta mono reveal">
+        <dt>Notes</dt><dt>Status</dt><dt>Source</dt>
+        <dd>01</dd><dd>Building</dd><dd><a href="https://github.com/JackCurphey">GitHub ↗</a></dd>
+      </dl>
+    </div>
+    <div class="fig">
+      <svg class="fig-still" viewBox="0 0 600 600" preserveAspectRatio="xMidYMid meet" fill="none" stroke="#141413" stroke-width="1" aria-hidden="true">
+        <g transform="translate(300 300) rotate(-12)">
+          <ellipse rx="240" ry="118" opacity=".25"/>
+          <ellipse rx="220" ry="108"/>
+          <ellipse rx="162" ry="80" stroke-dasharray="4 5" opacity=".6"/>
+          <ellipse rx="108" ry="53"/>
+          <circle r="56" opacity=".9"/>
+          <ellipse rx="56" ry="20" opacity=".3"/><ellipse cy="-28" rx="48" ry="16" opacity=".3"/><ellipse cy="28" rx="48" ry="16" opacity=".3"/>
+          <ellipse rx="22" ry="56" opacity=".3"/>
+          <circle cx="-150" cy="31" r="4" fill="#E8412C" stroke="none"/>
+          <circle cx="76" cy="-38" r="3.5" fill="#141413" stroke="none"/>
+          <circle cx="170" cy="69" r="4" fill="#141413" stroke="none"/>
+        </g>
+      </svg>
+      <canvas id="orbit" aria-label="Animated line drawing of orbits"></canvas>
+      <div class="cap top mono"><span>Fig. 1</span><span>Orbit / three.js</span></div>
+      <div class="cap bot mono"><span>Drag to turn</span><span id="clock">—</span></div>
+    </div>
+  </section>
+
+  <div class="section-head">
+    <h2>Index</h2><span class="mono">01 entry</span>
+  </div>
+  <table>
+    <tr class="mono"><th>No.</th><th>Project</th><th class="hide-sm">Kind</th><th>Year</th></tr>
+    <tr class="link" data-go="#note-01"><td class="n">01</td><td class="t">Tweet Inbox</td><td class="mono hide-sm">Chrome extension</td><td class="mono">2026</td></tr>
+    <tr class="empty"><td class="n">02</td><td class="t">—</td><td class="mono hide-sm">Next field note</td><td class="mono">—</td></tr>
+  </table>
+
+  <article class="note reveal" id="note-01">
+    <div class="row mono" style="padding:12px clamp(20px,3vw,40px)">
+      <span>Field Note 01 / 01</span><span class="hide-sm">Tweet Inbox</span><span>Chrome extension</span>
+    </div>
+    <div class="note-grid">
+      <div>
+        <h3>Save it on X.<br><span class="grey">Hand it to an agent.</span></h3>
+        <svg class="diagram" viewBox="0 0 520 170" fill="none" stroke="#141413" stroke-width="1">
+          <!-- tweet -->
+          <rect x="10" y="40" width="120" height="90" />
+          <line x1="22" y1="60" x2="96" y2="60"/><line x1="22" y1="74" x2="116" y2="74"/><line x1="22" y1="88" x2="80" y2="88"/>
+          <rect x="22" y="100" width="40" height="18"/>
+          <!-- arrow -->
+          <line x1="140" y1="85" x2="196" y2="85"/><path d="M190 80 L197 85 L190 90"/>
+          <!-- folder -->
+          <path d="M206 55 h40 l10 10 h64 v70 h-114 z"/>
+          <line x1="218" y1="92" x2="306" y2="92" stroke-dasharray="2 4"/><line x1="218" y1="108" x2="290" y2="108" stroke-dasharray="2 4"/>
+          <!-- arrow -->
+          <line x1="330" y1="85" x2="386" y2="85"/><path d="M380 80 L387 85 L380 90"/>
+          <!-- agent -->
+          <circle cx="446" cy="85" r="44"/><circle cx="446" cy="85" r="28" stroke-dasharray="3 3"/>
+          <circle cx="446" cy="85" r="5" fill="#E8412C" stroke="none"/>
+          <g font-family="IBM Plex Mono" font-size="10" fill="#141413" stroke="none" letter-spacing=".08em">
+            <text x="10" y="150">A. TWEET</text><text x="206" y="150">B. LOCAL FOLDER</text><text x="410" y="150">C. AGENT</text>
+          </g>
+        </svg>
+        <div class="notes-block">
+          <span class="mono">Design notes</span>
+          <p><b>A button inside X.</b> One click saves a tweet — its text and images — into a folder on your own computer.</p>
+          <p><b>Written for agents to read.</b> The folder carries its own instructions, so an AI agent can triage everything you saved.</p>
+          <p><b>The inbox opens inside X.</b> A panel slides over the timeline, matches X's theme, and lets you unsave.</p>
+        </div>
+      </div>
+      <div>
+        <span class="mono">Stack</span>
+        <div class="spec"><span class="chip">TypeScript</span><span class="chip">WXT</span><span class="chip">Chrome MV3</span><span class="chip">Vitest</span><span class="chip">Playwright</span></div>
+        <div class="stats">
+          <div><span class="mono">Unit tests</span><div class="big red" data-count="650">650</div></div>
+          <div><span class="mono">Browser tests</span><div class="big" data-count="19">19</div></div>
+        </div>
+        <div class="notes-block" style="margin-top:32px">
+          <span class="mono">Screenshot</span>
+          <div style="aspect-ratio:16/10;margin-top:12px;border:1px dashed var(--ink-2);display:grid;place-items:center" class="mono"><span class="placeholder">[Real screenshot of the inbox panel goes here]</span></div>
+        </div>
+      </div>
+    </div>
+    <div class="note-foot mono"><span>jackcurphey.com</span><span>06 Dec 2026</span></div>
+  </article>
+
+  <footer>
+    <div>
+      <div class="huge">That's the<br>whole log.<br><span style="color:var(--ink-2);font-weight:600">For now.</span></div>
+      <a class="pill" href="https://github.com/JackCurphey">GitHub ↗</a>
+    </div>
+    <div class="mono"><div style="color:var(--ink-2);margin-bottom:8px">Colophon</div>Inter Tight<br>IBM Plex Mono<br>three.js<br>No framework</div>
+    <div class="mono"><div style="color:var(--ink-2);margin-bottom:8px">Shortcut</div>⌘K anywhere</div>
+  </footer>
+</div>
+
+<div class="cmdk-back" id="cmdk"><div class="cmdk" role="dialog" aria-label="Command menu">
+  <input id="cmdk-in" placeholder="Type a command…" autocomplete="off">
+  <ul id="cmdk-list"></ul>
+  <div class="hint mono">↑↓ to move · Enter to go · Esc to close</div>
+</div></div>
+
+<script type="module">
+import * as THREE from 'three';
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ---------- orbit figure ---------- */
+const canvas = document.getElementById('orbit');
+let renderer;
+try { renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true }); canvas.parentElement.classList.add('webgl'); }
+catch (err) { console.warn('WebGL unavailable; showing the still drawing.', err); }
+if (renderer) startOrbit();
+function startOrbit() {
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+const scene = new THREE.Scene();
+const camera = new THREE.PerspectiveCamera(40, 1, 0.1, 100);
+camera.position.set(0, 0, 13);
+const ink = new THREE.LineBasicMaterial({ color: 0x141413, transparent: true, opacity: .9 });
+const faint = new THREE.LineBasicMaterial({ color: 0x141413, transparent: true, opacity: .25 });
+const dashed = new THREE.LineDashedMaterial({ color: 0x141413, dashSize: .12, gapSize: .14, transparent: true, opacity: .55 });
+const system = new THREE.Group(); scene.add(system);
+system.rotation.x = -1.05; system.rotation.z = .35;
+
+function ring(r, mat, seg = 256) {
+  const pts = []; for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * r, Math.sin(a) * r, 0)); }
+  const l = new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat); l.computeLineDistances(); return l;
+}
+// planet: wireframe-ish latitude/longitude lines
+const planet = new THREE.Group(); system.add(planet);
+for (let i = 1; i < 8; i++) { const lat = (i / 8 - .5) * Math.PI; const r = Math.cos(lat) * 1.4; const l = ring(r, faint, 96); l.position.z = Math.sin(lat) * 1.4; planet.add(l); }
+function meridian(r, phi, mat, seg = 96) { // circle through both poles at longitude phi
+  const pts = []; for (let i = 0; i <= seg; i++) { const a = i / seg * Math.PI * 2; pts.push(new THREE.Vector3(Math.cos(a) * r * Math.cos(phi), Math.cos(a) * r * Math.sin(phi), Math.sin(a) * r)); }
+  return new THREE.Line(new THREE.BufferGeometry().setFromPoints(pts), mat);
+}
+for (let i = 0; i < 6; i++) planet.add(meridian(1.4, i / 6 * Math.PI, faint));
+planet.add(ring(1.4, ink, 128));
+
+const orbits = [ { r: 2.6, speed: .5, mat: ink }, { r: 3.9, speed: .28, mat: dashed }, { r: 5.3, speed: .16, mat: ink } ];
+const dotGeo = new THREE.CircleGeometry(.09, 24);
+const red = new THREE.MeshBasicMaterial({ color: 0xE8412C });
+const black = new THREE.MeshBasicMaterial({ color: 0x141413 });
+orbits.forEach((o, i) => {
+  o.line = ring(o.r, o.mat); system.add(o.line);
+  o.dot = new THREE.Mesh(dotGeo, i === 1 ? red : black); system.add(o.dot);
+  o.phase = i * 2.1;
+});
+// tick-mark scale on outer orbit
+const ticks = []; for (let i = 0; i < 72; i++) { const a = i / 72 * Math.PI * 2; const len = i % 6 === 0 ? .32 : .14;
+  ticks.push(new THREE.Vector3(Math.cos(a) * 6, Math.sin(a) * 6, 0), new THREE.Vector3(Math.cos(a) * (6 + len), Math.sin(a) * (6 + len), 0)); }
+system.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ticks), faint));
+system.add(ring(6, faint));
+
+function resize() { const { clientWidth: w, clientHeight: h } = canvas.parentElement; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); camera.position.z = w / h < 1 ? 17 : 13; }
+addEventListener('resize', resize); resize();
+
+let drag = null, rotY = 0, velY = 0, tx = 0, ty = 0;
+canvas.addEventListener('pointerdown', e => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => { if (drag !== null) { velY = (e.clientX - drag) * .004; drag = e.clientX; } });
+canvas.addEventListener('pointerup', () => drag = null);
+addEventListener('mousemove', e => { tx = (e.clientX / innerWidth - .5) * .25; ty = (e.clientY / innerHeight - .5) * .25; });
+const clock = new THREE.Clock();
+(function tick() {
+  const t = reduce ? 4 : clock.getElapsedTime();
+  orbits.forEach(o => { const a = o.phase + t * o.speed; o.dot.position.set(Math.cos(a) * o.r, Math.sin(a) * o.r, 0); });
+  planet.rotation.z = t * .1;
+  rotY += velY; velY *= .94; if (drag === null && !reduce) rotY += .0008;
+  system.rotation.z = .35 + rotY;
+  scene.rotation.x += (ty - scene.rotation.x) * .05; scene.rotation.y += (tx - scene.rotation.y) * .05;
+  renderer.render(scene, camera);
+  document.getElementById('clock').textContent = 'T+' + t.toFixed(1).padStart(6, '0');
+  requestAnimationFrame(tick);
+})();
+}
+
+/* ---------- reveal + counters ---------- */
+const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+const co = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; co.unobserve(e.target);
+  const end = +e.target.dataset.count, t0 = performance.now(), dur = reduce ? 0 : 1400;
+  (function step(now) { const p = dur ? Math.min(1, (now - t0) / dur) : 1; e.target.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); })(t0);
+}), { threshold: .5 });
+document.querySelectorAll('[data-count]').forEach(el => { if (!reduce) el.textContent = '0'; co.observe(el); });
+document.querySelectorAll('[data-go]').forEach(el => el.addEventListener('click', () => document.querySelector(el.dataset.go).scrollIntoView({ behavior: 'smooth' })));
+
+/* ---------- command menu ---------- */
+const cmds = [
+  { label: 'Field Note 01 — Tweet Inbox', tag: 'Go', run: () => document.getElementById('note-01').scrollIntoView({ behavior: 'smooth' }) },
+  { label: 'Index', tag: 'Go', run: () => document.querySelector('.section-head').scrollIntoView({ behavior: 'smooth' }) },
+  { label: 'GitHub', tag: 'Open', run: () => open('https://github.com/JackCurphey', '_blank') },
+  { label: 'Back to top', tag: 'Go', run: () => scrollTo({ top: 0, behavior: 'smooth' }) },
+  { label: 'Copy link to this page', tag: 'Copy', run: () => navigator.clipboard?.writeText(location.href) },
+];
+const back = document.getElementById('cmdk'), input = document.getElementById('cmdk-in'), list = document.getElementById('cmdk-list');
+let shown = cmds, active = 0;
+function render() { list.innerHTML = ''; shown.forEach((c, i) => { const li = document.createElement('li'); if (i === active) li.className = 'active';
+  li.innerHTML = `<span>${c.label}</span><span class="mono">${c.tag}</span>`; li.onclick = () => { close(); c.run(); }; list.append(li); }); }
+function openMenu() { back.classList.add('open'); input.value = ''; shown = cmds; active = 0; render(); input.focus(); }
+function close() { back.classList.remove('open'); }
+input.addEventListener('input', () => { const q = input.value.toLowerCase(); shown = cmds.filter(c => c.label.toLowerCase().includes(q)); active = 0; render(); });
+addEventListener('keydown', e => {
+  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); back.classList.contains('open') ? close() : openMenu(); return; }
+  if (!back.classList.contains('open')) return;
+  if (e.key === 'Escape') close();
+  if (e.key === 'ArrowDown') { active = (active + 1) % shown.length; render(); e.preventDefault(); }
+  if (e.key === 'ArrowUp') { active = (active - 1 + shown.length) % shown.length; render(); e.preventDefault(); }
+  if (e.key === 'Enter' && shown[active]) { const c = shown[active]; close(); c.run(); }
+});
+back.addEventListener('click', e => { if (e.target === back) close(); });
+document.getElementById('kbtn').onclick = openMenu;
+</script>
+</body>
+</html>
