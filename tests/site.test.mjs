@@ -1,0 +1,148 @@
+// Page checks for the field manual site. Run: node --test tests/
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { readFileSync, existsSync } from 'node:fs';
+import { fileURLToPath } from 'node:url';
+import { dirname, join } from 'node:path';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const pagePath = join(root, 'index.html');
+const page = () => readFileSync(pagePath, 'utf8');
+const withoutScripts = html => html.replace(/<script\b[\s\S]*?<\/script>/gi, '');
+const textOf = html => withoutScripts(html).replace(/<style\b[\s\S]*?<\/style>/gi, '').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+test('page exists', () => {
+  assert.ok(existsSync(pagePath), 'index.html is missing at the repo root');
+});
+
+test('no placeholders', () => {
+  const html = page();
+  assert.ok(!html.includes('class="placeholder"'), 'a placeholder box is still in the page');
+  const bracketed = textOf(html).match(/\[[^\]]{3,}\]/);
+  assert.equal(bracketed, null, `bracketed placeholder text: ${bracketed?.[0]}`);
+});
+
+test('reads without JS', () => {
+  const html = withoutScripts(page());
+  const text = textOf(html);
+  for (const s of ['Jack', 'Curphey', 'Field notes', 'Index', 'Tweet Inbox']) assert.ok(text.includes(s), `missing text: ${s}`);
+  assert.match(html, /<tr[^>]*>(?:(?!<\/tr>)[\s\S])*Tweet Inbox/, 'no index row for Tweet Inbox');
+  assert.match(html, /id="note-01"/, 'no element with id note-01');
+  assert.match(html, /github\.com\/JackCurphey/, 'no GitHub link');
+  const counts = [...html.matchAll(/data-count="(\d+)"[^>]*>([^<]*)</g)];
+  assert.ok(counts.length > 0, 'no counters found');
+  for (const [, n, shown] of counts) assert.equal(shown.trim(), n, `counter shows "${shown}" without JS, should show ${n}`);
+});
+
+test('Fig. 1 still image', () => {
+  const html = page();
+  const fig = html.match(/<div class="fig[^"]*"[\s\S]*?<\/div>\s*<\/section>/);
+  assert.ok(fig, 'no .fig block found');
+  assert.match(fig[0], /<svg\b/, 'no fallback <svg> inside .fig');
+});
+
+test('links', () => {
+  const html = page();
+  const hrefs = [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map(m => m[1]);
+  assert.ok(hrefs.length > 0, 'no links found');
+  for (const h of hrefs) {
+    if (h.startsWith('#')) assert.match(html, new RegExp(`id="${h.slice(1)}"`), `in-page link to missing id: ${h}`);
+    else assert.match(h, /^https:\/\//, `link is neither https nor #id: ${h}`);
+  }
+  for (const [, target] of html.matchAll(/data-go="(#[^"]+)"/g)) assert.match(html, new RegExp(`id="${target.slice(1)}"`), `data-go to missing id: ${target}`);
+});
+
+test('three pinned', () => {
+  assert.match(page(), /"three":\s*"https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\//);
+});
+
+test('reduce motion', () => {
+  assert.match(page(), /prefers-reduced-motion/);
+});
+
+test('icon', () => {
+  assert.ok(existsSync(join(root, 'favicon.svg')), 'favicon.svg is missing');
+  assert.match(page(), /<link[^>]+rel="icon"[^>]+href="favicon\.svg"/);
+});
+
+// --- final review fixes ---
+const css = () => (page().match(/<style>([\s\S]*?)<\/style>/) || [, ''])[1];
+const modules = () => [...page().matchAll(/<script type="module">([\s\S]*?)<\/script>/g)].map(m => m[1]);
+
+test('visible without JS: reveal hides only under a JS guard', () => {
+  const unguarded = css().match(/(^|[{}])\s*\.reveal\s*\{[^}]*opacity:\s*0/);
+  assert.equal(unguarded, null, '.reveal is hidden even when JavaScript never runs');
+  assert.match(page(), /<head>[\s\S]*<script>[^<]*classList\.add\('js'\)[\s\S]*<\/head>/, 'no early non-module script adding the js class');
+});
+
+test('a failed three.js download cannot break the menu or reveals', () => {
+  const mods = modules();
+  const ui = mods.find(m => m.includes('cmdk'));
+  assert.ok(ui, 'no module containing the command menu');
+  assert.ok(!/from 'three'/.test(ui), 'the command menu shares a module with the three.js import');
+  assert.ok(/IntersectionObserver/.test(ui), 'reveal code is not in the UI module');
+});
+
+test('Tweet Inbox claims match the extension', () => {
+  const text = textOf(page()).toLowerCase();
+  assert.ok(!text.includes('lets you unsave'), 'the panel does not unsave (unsave is on the save button in X)');
+  assert.ok(!text.includes('slides over'), 'the panel does not slide');
+});
+
+test('reduce motion is honoured in script', () => {
+  const js = modules().join('\n');
+  assert.ok(!/behavior:\s*'smooth'/.test(js), 'smooth scrolling ignores reduce motion');
+  assert.match(js, /if \(!reduce\) addEventListener\('mousemove'/, 'mouse-follow ignores reduce motion');
+  assert.match(js, /if \(!reduce\) requestAnimationFrame\(tick\)/, 'render loop keeps running under reduce motion');
+});
+
+test('keyboard and screen reader basics', () => {
+  const html = page();
+  assert.match(html, /<button[^>]*id="kbtn"/, 'the ⌘K key is not a button');
+  assert.match(html, /<tr[^>]*>(?:(?!<\/tr>)[\s\S])*<a href="#note-01"/, 'the Index row has no real link');
+  assert.match(html, /role="dialog"[^>]*aria-modal="true"/, 'command menu is not aria-modal');
+  assert.match(html, /<input id="cmdk-in"[^>]*aria-label="/, 'command input has no label');
+  assert.match(html, /<ul id="cmdk-list"[^>]*role="listbox"/, 'command list is not a listbox');
+  const js = modules().join('\n');
+  assert.match(js, /role', 'option'|role="option"/, 'commands are not options');
+  assert.match(js, /aria-activedescendant/, 'active command is not announced');
+  assert.match(js, /lastFocus\??\.focus\(\)/, 'focus is not restored when the menu closes');
+});
+
+// --- Field Note 02 (Botsmith) and the rocket ---
+test('Field Note 02: Botsmith', () => {
+  const html = page(), text = textOf(html);
+  assert.match(html, /id="note-02"/, 'no element with id note-02');
+  assert.match(html, /<tr[^>]*>(?:(?!<\/tr>)[\s\S])*<a href="#note-02">Botsmith<\/a>/, 'no Index row linking to note-02');
+  assert.match(html, /href="https:\/\/github\.com\/JackCurphey\/botsmith"/, 'no link to the Botsmith repo');
+  assert.ok(text.includes('little personal project'), "missing Jack's origin line");
+  assert.ok(text.includes('Early'), 'status should say it is early');
+  assert.ok(!/setup page|download/i.test(text.slice(text.indexOf('Field Note 02'))), 'planned-but-unbuilt features described');
+  assert.match(html, /Field Note 01 \/ 02/, 'note 01 label still says / 01');
+  assert.match(html, /Field Note 02 \/ 02/, 'note 02 label missing');
+  assert.ok(text.includes('02 entries'), 'index count not updated');
+});
+
+test('rocket: still drawing shows the transfer, script flies it', () => {
+  const html = page();
+  const fig = html.match(/<div class="fig[^"]*"[\s\S]*?<\/div>\s*<\/section>/)[0];
+  assert.match(fig, /id="still-transfer"/, 'no transfer path in the still drawing');
+  assert.match(fig, /id="still-rocket"/, 'no rocket in the still drawing');
+  const js = modules().join('\n');
+  assert.match(js, /function keplerE\(/, 'transfer does not follow Kepler timing');
+  assert.match(js, /function rocketAt\(/, 'no rocket position function');
+  assert.match(js, /id="phase"|getElementById\('phase'\)/, 'no mission phase readout');
+});
+
+// --- plain wording (Jack: no "title sentence + explanation sentence") ---
+test('plain wording', () => {
+  const html = page(), text = textOf(html);
+  assert.ok(!/<p><b>/.test(html), 'a paragraph still opens with a bold title sentence');
+  assert.ok(!text.includes('Design notes'), '"Design notes" label is still there');
+  assert.match(html, /<h3>Tweet Inbox\.<br><span class="grey">Chrome extension\.<\/span><\/h3>/, 'Tweet Inbox headline is not the project name');
+  assert.match(html, /<h3>Botsmith\.<br><span class="grey">Discord bot kit\.<\/span><\/h3>/, 'Botsmith headline is not the project name');
+  assert.ok(text.includes('Not public yet'), 'Tweet Inbox should say it is not public yet');
+  assert.ok(text.includes('More soon'), 'footer not updated');
+  const note1 = html.match(/id="note-01"[\s\S]*?<\/article>/)[0];
+  assert.match(note1, /tweet-inbox-browser[\s\S]*<span class="mono">Status<\/span>\s*<p>Not public yet\.<\/p>/, 'Tweet Inbox status is not in the right column after the test counts');
+});
