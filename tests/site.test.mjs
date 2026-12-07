@@ -209,3 +209,18 @@ test('clicks pass through the hero text to the figure', () => {
   assert.match(c, /\.hero-text a\s*\{[^}]*pointer-events:\s*auto/, 'the GitHub link would stop working');
   assert.match(c, /@media \(max-width: 860px\)\s*\{[^@]*\.hero-text\s*\{[^}]*pointer-events:\s*auto/, 'phones lose text selection for no reason');
 });
+
+// --- Jack: the base plate's tick marks were on two sides only ---
+test('base plate has tick marks on all four sides', () => {
+  const js = modules().join('\n');
+  for (const [side, re] of [['front', /Vector3\(t, -SPAN - l, zb\)/], ['back', /Vector3\(t, SPAN \+ l, zb\)/], ['left', /Vector3\(-SPAN - l, t, zb\)/], ['right', /Vector3\(SPAN \+ l, t, zb\)/]])
+    assert.match(js, re, `no tick marks on the ${side} side`);
+});
+
+// --- Jack: the figure got cut off at some angles; fit it for every angle, every screen ---
+test('figure is fitted to the free space at every angle', () => {
+  const js = modules().join('\n');
+  assert.match(js, /function fitView\(/, 'no fitting step: the camera distance is a fixed guess');
+  assert.ok(!/camera\.position\.z = 15\.5|camera\.position\.z = w \/ h < 1/.test(js), 'hard-coded camera distances are still there');
+  assert.match(js, /fonts\??\.ready[^;]*resize/, 'the fit is not redone once the headline font has loaded');
+});

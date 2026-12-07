@@ -428,7 +428,8 @@ const zb = -1.25, frame = [[-SPAN, -SPAN], [SPAN, -SPAN], [SPAN, SPAN], [-SPAN, 
 system.add(new THREE.Line(new THREE.BufferGeometry().setFromPoints(frame), faint));
 const ticks = [];
 for (let i = 0; i <= 12; i++) { const t = -SPAN + i / 2, l = i % 2 ? .1 : .22;
-  ticks.push(new THREE.Vector3(t, -SPAN, zb), new THREE.Vector3(t, -SPAN - l, zb), new THREE.Vector3(-SPAN, t, zb), new THREE.Vector3(-SPAN - l, t, zb)); }
+  ticks.push(new THREE.Vector3(t, -SPAN, zb), new THREE.Vector3(t, -SPAN - l, zb), new THREE.Vector3(-SPAN, t, zb), new THREE.Vector3(-SPAN - l, t, zb),
+    new THREE.Vector3(t, SPAN, zb), new THREE.Vector3(t, SPAN + l, zb), new THREE.Vector3(SPAN, t, zb), new THREE.Vector3(SPAN + l, t, zb)); }
 system.add(new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(ticks), faint));
 
 // the descent: momentum gradient descent from a random start
@@ -480,10 +481,45 @@ newRun();
 if (reduce) { for (let i = 0; i < 18; i++) step(); }
 show();
 
-function resize() { const { clientWidth: w, clientHeight: h } = canvas.parentElement; renderer.setSize(w, h, false); camera.aspect = w / h; camera.position.z = w / h < 1 ? 17 : 13;
-  // wide screens: the text sits over the left side, so shift the landscape right, out from under it
-  if (innerWidth > 860 && w / h > 1.2) { camera.position.z = 15.5; camera.setViewOffset(w, h, -w * .21, 0, w, h); } else camera.clearViewOffset();
-  camera.updateProjectionMatrix(); }
+// Fit the figure into the free part of the hero for every angle it can turn to,
+// so no corner is ever cut off and it stays clear of the headline.
+let zTop = zb; for (let i = 0; i <= 40; i++) for (let j = 0; j <= 40; j++) zTop = Math.max(zTop, height(-SPAN + i * SPAN / 20, -SPAN + j * SPAN / 20));
+const E = SPAN + .25, box = [];
+for (const x of [-E, E]) for (const y of [-E, E]) for (const z of [zb, zTop + .2]) box.push(new THREE.Vector3(x, y, z));
+const pv = new THREE.Vector3();
+function sweep() { // screen box (in NDC) the figure covers over a full turn and the mouse tilt
+  const keep = [system.rotation.z, scene.rotation.x, scene.rotation.y];
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  camera.updateMatrixWorld();
+  for (let a = 0; a < 48; a++) for (const tilt of [[-.13, -.13], [.13, .13], [-.13, .13], [.13, -.13]]) {
+    system.rotation.z = a / 48 * Math.PI * 2; [scene.rotation.x, scene.rotation.y] = tilt; scene.updateMatrixWorld();
+    for (const c of box) { pv.copy(c).applyMatrix4(system.matrixWorld).project(camera); x0 = Math.min(x0, pv.x); x1 = Math.max(x1, pv.x); y0 = Math.min(y0, pv.y); y1 = Math.max(y1, pv.y); }
+  }
+  [system.rotation.z, scene.rotation.x, scene.rotation.y] = keep; scene.updateMatrixWorld();
+  return { x0, x1, y0, y1 };
+}
+function freeSpace(w, h) { // the rectangle (canvas pixels) the figure may use
+  const cap = 64, foot = 56;
+  if (innerWidth <= 860) return { l: 12, r: w - 12, t: 42, b: h - 40 }; // phones: shorter captions
+  const range = document.createRange(), h1 = document.querySelector('.hero h1');
+  range.selectNodeContents(h1);
+  const textRight = range.getBoundingClientRect().right - canvas.getBoundingClientRect().left;
+  return { l: Math.min(textRight + 32, w * .6), r: w - 16, t: cap, b: h - foot };
+}
+function fitView(w, h) {
+  const f = freeSpace(w, h);
+  camera.clearViewOffset();
+  let lo = 6, hi = 80, s;
+  for (let i = 0; i < 22; i++) { // smallest distance whose full sweep fits the free space
+    camera.position.z = (lo + hi) / 2; camera.updateProjectionMatrix(); s = sweep();
+    if ((s.x1 - s.x0) * w / 2 <= f.r - f.l && (s.y1 - s.y0) * h / 2 <= f.b - f.t) hi = camera.position.z; else lo = camera.position.z;
+  }
+  camera.position.z = hi; camera.updateProjectionMatrix(); s = sweep();
+  const cx = ((s.x0 + s.x1) / 2 + 1) * w / 2, cy = (1 - (s.y0 + s.y1) / 2) * h / 2; // sweep centre, in pixels
+  camera.setViewOffset(w, h, cx - (f.l + f.r) / 2, cy - (f.t + f.b) / 2, w, h); // move it to the free space's centre
+}
+function resize() { const { clientWidth: w, clientHeight: h } = canvas.parentElement; renderer.setSize(w, h, false); camera.aspect = w / h; fitView(w, h); }
+document.fonts?.ready.then(() => { resize(); if (reduce) tick(); });
 addEventListener('resize', () => { resize(); if (reduce) tick(); }); resize();
 
 // an invisible copy of the surface, for working out where a click lands
