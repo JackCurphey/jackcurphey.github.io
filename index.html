@@ -100,11 +100,12 @@
   .notes-block { border-top: 1px solid var(--rule); padding-top: 16px; margin-top: 16px; }
   .notes-block p { font-size: 17px; line-height: 1.5; max-width: 46ch; margin-top: 10px; }
   .notes-block p b { font-weight: 600; }
-  .stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--rule); margin-top: 24px; }
+  .stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; border-top: 1px solid var(--rule); margin-top: 24px; }
   .stats > div { padding-top: 16px; }
   .big { font-size: clamp(72px, 9vw, 144px); font-weight: 800; letter-spacing: -.06em; line-height: .9; margin-top: 8px; }
   .big.red { color: var(--red); }
-  .big.long { font-size: clamp(40px, 6.2vw, 104px); }
+  .stats > div { container-type: inline-size; } /* lets a number size itself to its own column */
+  .big.long { font-size: 72px; font-size: clamp(36px, 28cqi, 104px); } /* "7900+" is about 3.1em wide */
   .spec { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .chip { font-family: var(--mono); font-size: 12px; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 12px; }
   .code { font-family: var(--mono); font-size: 13px; line-height: 1.6; margin-top: 12px; padding: 16px; border: 1px solid var(--rule); overflow-x: auto; white-space: pre; }

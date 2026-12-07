@@ -247,3 +247,10 @@ test('long counters are sized to fit their column', () => {
   assert.equal((note.match(/class="big[^"]*\blong\b/g) || []).length, 2, 'the Wheelhouse numbers are not using the smaller size');
   assert.match(c, /\.stats\s*\{[^}]*minmax\(0,\s*1fr\)/, 'a wide number can still stretch the column off the page');
 });
+
+test('long counters scale with their own column, with a gap between columns', () => {
+  const c = css();
+  assert.match(c, /\.stats > div\s*\{[^}]*container-type:\s*inline-size/, 'counter columns are not measured');
+  assert.match(c, /\.big\.long\s*\{[^}]*font-size:\s*clamp\([^)]*cqi/, 'long numbers are sized by screen width, not by their column');
+  assert.match(c, /\.stats\s*\{[^}]*column-gap/, 'no gap between the two numbers');
+});
