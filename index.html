@@ -100,10 +100,11 @@
   .notes-block { border-top: 1px solid var(--rule); padding-top: 16px; margin-top: 16px; }
   .notes-block p { font-size: 17px; line-height: 1.5; max-width: 46ch; margin-top: 10px; }
   .notes-block p b { font-weight: 600; }
-  .stats { display: grid; grid-template-columns: 1fr 1fr; border-top: 1px solid var(--rule); margin-top: 24px; }
+  .stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); border-top: 1px solid var(--rule); margin-top: 24px; }
   .stats > div { padding-top: 16px; }
   .big { font-size: clamp(72px, 9vw, 144px); font-weight: 800; letter-spacing: -.06em; line-height: .9; margin-top: 8px; }
   .big.red { color: var(--red); }
+  .big.long { font-size: clamp(40px, 6.2vw, 104px); }
   .spec { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .chip { font-family: var(--mono); font-size: 12px; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 12px; }
   .code { font-family: var(--mono); font-size: 13px; line-height: 1.6; margin-top: 12px; padding: 16px; border: 1px solid var(--rule); overflow-x: auto; white-space: pre; }
@@ -161,7 +162,7 @@
       </div>
       <dl class="hero-meta mono reveal">
         <dt>Notes</dt><dt>Status</dt><dt>Source</dt>
-        <dd>02</dd><dd>Building</dd><dd><a href="https://github.com/JackCurphey">GitHub ↗</a></dd>
+        <dd>03</dd><dd>Building</dd><dd><a href="https://github.com/JackCurphey">GitHub ↗</a></dd>
       </dl>
     </div>
     <div class="fig">
@@ -177,18 +178,19 @@
   </section>
 
   <div class="section-head">
-    <h2>Index</h2><span class="mono">02 entries</span>
+    <h2>Index</h2><span class="mono">03 entries</span>
   </div>
   <table>
     <tr class="mono"><th>No.</th><th>Project</th><th class="hide-sm">Kind</th><th>Year</th></tr>
     <tr class="link" data-go="#note-01"><td class="n">01</td><td class="t"><a href="#note-01">Agent Inbox</a></td><td class="mono hide-sm">Chrome extension</td><td class="mono">2026</td></tr>
     <tr class="link" data-go="#note-02"><td class="n">02</td><td class="t"><a href="#note-02">Botsmith</a></td><td class="mono hide-sm">Discord bot kit</td><td class="mono">2026</td></tr>
-    <tr class="empty"><td class="n">03</td><td class="t">—</td><td class="mono hide-sm">Next field note</td><td class="mono">—</td></tr>
+    <tr class="link" data-go="#note-03"><td class="n">03</td><td class="t"><a href="#note-03">Wheelhouse</a></td><td class="mono hide-sm">Bike shop system</td><td class="mono">2026</td></tr>
+    <tr class="empty"><td class="n">04</td><td class="t">—</td><td class="mono hide-sm">Next field note</td><td class="mono">—</td></tr>
   </table>
 
   <article class="note reveal" id="note-01">
     <div class="row mono" style="padding:12px clamp(20px,3vw,40px)">
-      <span>Field Note 01 / 02</span><span class="hide-sm">Agent Inbox</span><span>Chrome extension</span>
+      <span>Field Note 01 / 03</span><span class="hide-sm">Agent Inbox</span><span>Chrome extension</span>
     </div>
     <div class="note-grid">
       <div>
@@ -235,7 +237,7 @@
 
   <article class="note reveal" id="note-02">
     <div class="row mono" style="padding:12px clamp(20px,3vw,40px)">
-      <span>Field Note 02 / 02</span><span class="hide-sm">Botsmith</span><span>Discord bot kit</span>
+      <span>Field Note 02 / 03</span><span class="hide-sm">Botsmith</span><span>Discord bot kit</span>
     </div>
     <div class="note-grid">
       <div>
@@ -291,6 +293,58 @@
     <div class="note-foot mono"><span>jackcurphey.com</span><span>06 Dec 2026</span></div>
   </article>
 
+  <article class="note reveal" id="note-03">
+    <div class="row mono" style="padding:12px clamp(20px,3vw,40px)">
+      <span>Field Note 03 / 03</span><span class="hide-sm">Wheelhouse</span><span>Bike shop system</span>
+    </div>
+    <div class="note-grid">
+      <div>
+        <h3>Wheelhouse.<br><span class="grey">Bike shop system.</span></h3>
+        <svg class="diagram" viewBox="0 0 520 170" fill="none" stroke="currentColor" stroke-width="1">
+          <!-- till: screen on a stand -->
+          <rect x="20" y="30" width="110" height="70" rx="4"/>
+          <line x1="34" y1="50" x2="96" y2="50"/><line x1="34" y1="64" x2="116" y2="64"/><line x1="34" y1="78" x2="80" y2="78"/>
+          <line x1="75" y1="100" x2="75" y2="114"/><line x1="50" y1="114" x2="100" y2="114"/>
+          <!-- workshop: a wheel -->
+          <circle cx="260" cy="72" r="42"/><circle cx="260" cy="72" r="36"/>
+          <line x1="260" y1="36" x2="260" y2="108"/><line x1="224" y1="72" x2="296" y2="72"/>
+          <line x1="234.5" y1="46.5" x2="285.5" y2="97.5"/><line x1="285.5" y1="46.5" x2="234.5" y2="97.5"/>
+          <circle cx="260" cy="72" r="6" class="accent" stroke="none"/>
+          <!-- website: a browser window -->
+          <rect x="390" y="30" width="110" height="84" rx="4"/>
+          <line x1="390" y1="46" x2="500" y2="46"/>
+          <circle cx="400" cy="38" r="2.5"/><circle cx="409" cy="38" r="2.5"/><circle cx="418" cy="38" r="2.5"/>
+          <rect x="402" y="58" width="38" height="44"/><rect x="450" y="58" width="38" height="44"/>
+          <!-- one system underneath -->
+          <path d="M75 124 v8 H445 v-8" stroke-dasharray="3 3"/><line x1="260" y1="124" x2="260" y2="132" stroke-dasharray="3 3"/>
+          <g font-family="IBM Plex Mono" font-size="10" fill="currentColor" stroke="none" letter-spacing=".08em">
+            <text x="20" y="155">A. TILL</text><text x="216" y="155">B. WORKSHOP</text><text x="390" y="155">C. WEBSITE</text>
+          </g>
+        </svg>
+        <div class="notes-block">
+          <span class="mono">About</span>
+          <p>A till, workshop and website system for independent bike shops. It's the biggest thing I've worked on, and it covers sales and refunds, workshop jobs and repair bookings, stock and deliveries, reports, and a website for the shop with online orders.</p>
+        </div>
+      </div>
+      <div>
+        <span class="mono">Stack</span>
+        <div class="spec"><span class="chip">React</span><span class="chip">TypeScript</span><span class="chip">Node.js</span><span class="chip">PostgreSQL</span><span class="chip">Playwright</span></div>
+        <div class="stats">
+          <div><span class="mono">Commits</span><div class="big red long"><span data-count="7900" data-source="wheelhouse-commits">7900</span>+</div></div>
+          <div><span class="mono">Test files</span><div class="big long"><span data-count="1200" data-source="wheelhouse-test-files">1200</span>+</div></div>
+        </div>
+        <div class="notes-block" style="margin-top:32px">
+          <span class="mono">Built so far</span>
+          <div class="spec"><span class="chip">Till</span><span class="chip">Refunds and quotes</span><span class="chip">End of day</span><span class="chip">Workshop jobs</span><span class="chip">Repair booking</span><span class="chip">Customers and bikes</span><span class="chip">Stock and deliveries</span><span class="chip">Cycle to Work</span><span class="chip">Reports</span><span class="chip">Online orders</span><span class="chip">Shop website</span></div>
+        </div>
+        <div class="notes-block">
+          <span class="mono">Status</span>
+          <p>In development. Closed source, not released yet.</p>
+        </div>
+      </div>
+    </div>
+  </article>
+
   <footer>
     <div>
       <div class="huge">More soon.</div>
@@ -344,6 +398,7 @@ syncThemeButton();
 const cmds = [
   { label: 'Field Note 01 — Agent Inbox', tag: 'Go', run: () => document.getElementById('note-01').scrollIntoView({ behavior }) },
   { label: 'Field Note 02 — Botsmith', tag: 'Go', run: () => document.getElementById('note-02').scrollIntoView({ behavior }) },
+  { label: 'Field Note 03 — Wheelhouse', tag: 'Go', run: () => document.getElementById('note-03').scrollIntoView({ behavior }) },
   { label: 'Index', tag: 'Go', run: () => document.querySelector('.section-head').scrollIntoView({ behavior }) },
   { label: 'GitHub', tag: 'Open', run: () => open('https://github.com/JackCurphey', '_blank') },
   { label: 'Back to top', tag: 'Go', run: () => scrollTo({ top: 0, behavior }) },

@@ -118,9 +118,9 @@ test('Field Note 02: Botsmith', () => {
   assert.ok(text.includes('little personal project'), "missing Jack's origin line");
   assert.ok(text.includes('Early'), 'status should say it is early');
   assert.ok(!/setup page|download/i.test(text.slice(text.indexOf('Field Note 02'))), 'planned-but-unbuilt features described');
-  assert.match(html, /Field Note 01 \/ 02/, 'note 01 label still says / 01');
-  assert.match(html, /Field Note 02 \/ 02/, 'note 02 label missing');
-  assert.ok(text.includes('02 entries'), 'index count not updated');
+  assert.match(html, /Field Note 01 \/ 03/, 'note 01 label not updated');
+  assert.match(html, /Field Note 02 \/ 03/, 'note 02 label not updated');
+  assert.ok(text.includes('03 entries'), 'index count not updated');
 });
 
 test('Fig. 1: gradient descent on a loss landscape', () => {
@@ -223,4 +223,27 @@ test('figure is fitted to the free space at every angle', () => {
   assert.match(js, /function fitView\(/, 'no fitting step: the camera distance is a fixed guess');
   assert.ok(!/camera\.position\.z = 15\.5|camera\.position\.z = w \/ h < 1/.test(js), 'hard-coded camera distances are still there');
   assert.match(js, /fonts\??\.ready[^;]*resize/, 'the fit is not redone once the headline font has loaded');
+});
+
+// --- Jack: Wheelhouse as Field Note 03 — description and numbers only, closed source ---
+test('Field Note 03: Wheelhouse, with nothing private', () => {
+  const html = page(), text = textOf(html);
+  assert.match(html, /id="note-03"/, 'no element with id note-03');
+  assert.match(html, /<tr[^>]*>(?:(?!<\/tr>)[\s\S])*<a href="#note-03">Wheelhouse<\/a>/, 'no Index row linking to note-03');
+  assert.match(html, /<h3>Wheelhouse\.<br>/, 'no Wheelhouse headline');
+  assert.match(html, /Field Note 03 \/ 03/, 'note 03 label missing');
+  assert.match(html, /<dd>03<\/dd>/, 'hero note count not updated');
+  assert.match(modules().join('\n'), /Field Note 03 — Wheelhouse/, 'no ⌘K entry for Wheelhouse');
+  const note = html.match(/id="note-03"[\s\S]*?<\/article>/)[0];
+  assert.match(textOf(note), /Closed source/, 'status should say it is closed source');
+  assert.ok(!/href=/.test(note), 'the Wheelhouse note links somewhere, but the project is closed source');
+  for (const secret of ['Citrus Lime', 'SumUp', 'Paymentsense', 'North Street', '£', 'claude.ai', 'wheelhouse-epos'])
+    assert.ok(!html.includes(secret), `private detail on the page: ${secret}`);
+});
+
+test('long counters are sized to fit their column', () => {
+  const c = css(), note = page().match(/id="note-03"[\s\S]*?<\/article>/)[0];
+  assert.match(c, /\.big\.long\s*\{[^}]*font-size/, 'no smaller size for long numbers like 7900+');
+  assert.equal((note.match(/class="big[^"]*\blong\b/g) || []).length, 2, 'the Wheelhouse numbers are not using the smaller size');
+  assert.match(c, /\.stats\s*\{[^}]*minmax\(0,\s*1fr\)/, 'a wide number can still stretch the column off the page');
 });

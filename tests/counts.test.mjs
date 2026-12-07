@@ -1,5 +1,5 @@
 // Checks the test counts on the page against the Tweet Inbox repo.
-// Run: TWEET_INBOX=~/tweet-inbox BOTSMITH=~/Claude/botsmith node --test tests/counts.test.mjs
+// Run: TWEET_INBOX=~/tweet-inbox BOTSMITH=~/Claude/botsmith WHEELHOUSE=~/wheelhouse-epos node --test tests/counts.test.mjs
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync, mkdtempSync } from 'node:fs';
@@ -40,4 +40,16 @@ test('Botsmith counts', { timeout: 300_000 }, () => {
   assert.equal(pageCount('botsmith-tests'), pass, 'Botsmith test count on the page is stale');
   const deps = Object.keys(JSON.parse(readFileSync(join(repo, 'package.json'), 'utf8')).dependencies ?? {}).length;
   assert.equal(pageCount('botsmith-deps'), deps, 'Botsmith dependency count on the page is stale');
+});
+
+// Wheelhouse is closed source and grows daily, so the page shows round-down floors ("7900+");
+// this fails only if a floor is ever higher than the real number.
+test('Wheelhouse floors', () => {
+  const repo = process.env.WHEELHOUSE;
+  assert.ok(repo, 'set WHEELHOUSE=~/wheelhouse-epos');
+  const git = (...args) => execFileSync('git', ['-C', repo, ...args], { encoding: 'utf8', maxBuffer: 64 * 1024 * 1024 });
+  const commits = Number(git('rev-list', '--count', 'main'));
+  const testFiles = git('ls-tree', '-r', 'main', '--name-only').split('\n').filter(f => /^tests\/.*\.(test\.js|spec\.ts)$/.test(f)).length;
+  assert.ok(pageCount('wheelhouse-commits') <= commits, `page says ${pageCount('wheelhouse-commits')}+ commits, repo has ${commits}`);
+  assert.ok(pageCount('wheelhouse-test-files') <= testFiles, `page says ${pageCount('wheelhouse-test-files')}+ test files, repo has ${testFiles}`);
 });
