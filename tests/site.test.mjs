@@ -25,8 +25,8 @@ test('no placeholders', () => {
 test('reads without JS', () => {
   const html = withoutScripts(page());
   const text = textOf(html);
-  for (const s of ['Jack', 'Curphey', 'Field notes', 'Index', 'Tweet Inbox']) assert.ok(text.includes(s), `missing text: ${s}`);
-  assert.match(html, /<tr[^>]*>(?:(?!<\/tr>)[\s\S])*Tweet Inbox/, 'no index row for Tweet Inbox');
+  for (const s of ['Jack', 'Curphey', 'Field notes', 'Index', 'Agent Inbox']) assert.ok(text.includes(s), `missing text: ${s}`);
+  assert.match(html, /<tr[^>]*>(?:(?!<\/tr>)[\s\S])*Agent Inbox/, 'no index row for Agent Inbox');
   assert.match(html, /id="note-01"/, 'no element with id note-01');
   assert.match(html, /github\.com\/JackCurphey/, 'no GitHub link');
   const counts = [...html.matchAll(/data-count="(\d+)"[^>]*>([^<]*)</g)];
@@ -83,7 +83,7 @@ test('a failed three.js download cannot break the menu or reveals', () => {
   assert.ok(/IntersectionObserver/.test(ui), 'reveal code is not in the UI module');
 });
 
-test('Tweet Inbox claims match the extension', () => {
+test('Agent Inbox claims match the extension', () => {
   const text = textOf(page()).toLowerCase();
   assert.ok(!text.includes('lets you unsave'), 'the panel does not unsave (unsave is on the save button in X)');
   assert.ok(!text.includes('slides over'), 'the panel does not slide');
@@ -142,12 +142,12 @@ test('plain wording', () => {
   const html = page(), text = textOf(html);
   assert.ok(!/<p><b>/.test(html), 'a paragraph still opens with a bold title sentence');
   assert.ok(!text.includes('Design notes'), '"Design notes" label is still there');
-  assert.match(html, /<h3>Tweet Inbox\.<br><span class="grey">Chrome extension\.<\/span><\/h3>/, 'Tweet Inbox headline is not the project name');
+  assert.match(html, /<h3>Agent Inbox\.<br><span class="grey">Chrome extension\.<\/span><\/h3>/, 'Agent Inbox headline is not the project name');
   assert.match(html, /<h3>Botsmith\.<br><span class="grey">Discord bot kit\.<\/span><\/h3>/, 'Botsmith headline is not the project name');
-  assert.ok(text.includes('Not public yet'), 'Tweet Inbox should say it is not public yet');
+  assert.ok(text.includes('Not public yet'), 'Agent Inbox should say it is not public yet');
   assert.ok(text.includes('More soon'), 'footer not updated');
   const note1 = html.match(/id="note-01"[\s\S]*?<\/article>/)[0];
-  assert.match(note1, /tweet-inbox-browser[\s\S]*<span class="mono">Status<\/span>\s*<p>Not public yet\.<\/p>/, 'Tweet Inbox status is not in the right column after the test counts');
+  assert.match(note1, /tweet-inbox-browser[\s\S]*<span class="mono">Status<\/span>\s*<p>Not public yet\.<\/p>/, 'Agent Inbox status is not in the right column after the test counts');
 });
 
 // --- dark mode by default, with a switch to light ---
@@ -165,4 +165,22 @@ test('dark by default, light on request', () => {
   assert.match(js, /themechange/, 'the 3D figure does not follow the theme');
   assert.ok(!/0x141413|0xE8412C/.test(js), 'the 3D figure has hard-coded colours');
   assert.match(js, /mode', tag:/, 'no theme command in the ⌘K menu');
+});
+
+// --- click the landscape to drop the ball there (one at a time) ---
+test('click to drop a ball', () => {
+  const js = modules().join('\n');
+  assert.match(js, /new THREE\.Raycaster\(/, 'clicks are not mapped onto the surface');
+  assert.match(js, /function dropAt\(/, 'no function to start a run where clicked');
+  assert.match(js, /moved\s*[<>]=?\s*\d/, 'a drag would also count as a click');
+  assert.match(page(), /click to drop/i, 'the caption does not say you can click');
+});
+
+// --- Jack: rename Tweet Inbox to Agent Inbox on the page, so it makes sense at a glance ---
+test('named Agent Inbox', () => {
+  const html = page(), text = textOf(html), js = modules().join('\n');
+  assert.ok(!/tweet inbox/i.test(text), 'the page still says Tweet Inbox');
+  assert.ok(!/Tweet Inbox/.test(js), 'the ⌘K menu still says Tweet Inbox');
+  assert.match(html, /<a href="#note-01">Agent Inbox<\/a>/, 'no Index row for Agent Inbox');
+  assert.match(html, /<h3>Agent Inbox\.<br>/, 'note 01 headline is not Agent Inbox');
 });

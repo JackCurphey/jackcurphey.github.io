@@ -165,7 +165,7 @@
       </svg>
       <canvas id="orbit" aria-label="Animated line drawing of gradient descent on a loss landscape"></canvas>
       <div class="cap top mono"><span>Fig. 1</span><span id="phase">Gradient descent / three.js</span></div>
-      <div class="cap bot mono"><span>Drag to turn</span><span id="clock">—</span></div>
+      <div class="cap bot mono"><span>Drag to turn · click to drop</span><span id="clock">—</span></div>
     </div>
   </section>
 
@@ -174,18 +174,18 @@
   </div>
   <table>
     <tr class="mono"><th>No.</th><th>Project</th><th class="hide-sm">Kind</th><th>Year</th></tr>
-    <tr class="link" data-go="#note-01"><td class="n">01</td><td class="t"><a href="#note-01">Tweet Inbox</a></td><td class="mono hide-sm">Chrome extension</td><td class="mono">2026</td></tr>
+    <tr class="link" data-go="#note-01"><td class="n">01</td><td class="t"><a href="#note-01">Agent Inbox</a></td><td class="mono hide-sm">Chrome extension</td><td class="mono">2026</td></tr>
     <tr class="link" data-go="#note-02"><td class="n">02</td><td class="t"><a href="#note-02">Botsmith</a></td><td class="mono hide-sm">Discord bot kit</td><td class="mono">2026</td></tr>
     <tr class="empty"><td class="n">03</td><td class="t">—</td><td class="mono hide-sm">Next field note</td><td class="mono">—</td></tr>
   </table>
 
   <article class="note reveal" id="note-01">
     <div class="row mono" style="padding:12px clamp(20px,3vw,40px)">
-      <span>Field Note 01 / 02</span><span class="hide-sm">Tweet Inbox</span><span>Chrome extension</span>
+      <span>Field Note 01 / 02</span><span class="hide-sm">Agent Inbox</span><span>Chrome extension</span>
     </div>
     <div class="note-grid">
       <div>
-        <h3>Tweet Inbox.<br><span class="grey">Chrome extension.</span></h3>
+        <h3>Agent Inbox.<br><span class="grey">Chrome extension.</span></h3>
         <svg class="diagram" viewBox="0 0 520 170" fill="none" stroke="currentColor" stroke-width="1">
           <!-- tweet -->
           <rect x="10" y="40" width="120" height="90" />
@@ -335,7 +335,7 @@ syncThemeButton();
 
 /* ---------- command menu ---------- */
 const cmds = [
-  { label: 'Field Note 01 — Tweet Inbox', tag: 'Go', run: () => document.getElementById('note-01').scrollIntoView({ behavior }) },
+  { label: 'Field Note 01 — Agent Inbox', tag: 'Go', run: () => document.getElementById('note-01').scrollIntoView({ behavior }) },
   { label: 'Field Note 02 — Botsmith', tag: 'Go', run: () => document.getElementById('note-02').scrollIntoView({ behavior }) },
   { label: 'Index', tag: 'Go', run: () => document.querySelector('.section-head').scrollIntoView({ behavior }) },
   { label: 'GitHub', tag: 'Open', run: () => open('https://github.com/JackCurphey', '_blank') },
@@ -436,10 +436,17 @@ system.add(dot, drop);
 let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
 const readout = document.getElementById('phase');
 let run;
-function newRun() {
-  let x, y; do { x = (rand() * 2 - 1) * 2.7; y = (rand() * 2 - 1) * 2.7; } while (loss(x, y) - lossMin < .9);
-  run = { x, y, vx: 0, vy: 0, n: 0, done: false, hold: 0 };
+function newRun(x, y) {
+  if (x === undefined) do { x = (rand() * 2 - 1) * 2.7; y = (rand() * 2 - 1) * 2.7; } while (loss(x, y) - lossMin < .9);
+  run = { x, y, vx: 0, vy: 0, n: 0, done: false, hold: 0, user: false };
   pushPoint();
+}
+// click the surface to drop the ball there; it replaces the current one (one at a time)
+function dropAt(x, y) {
+  newRun(Math.max(-SPAN, Math.min(SPAN, x)), Math.max(-SPAN, Math.min(SPAN, y)));
+  run.user = true;
+  if (reduce) while (!run.done) step();
+  show(); if (reduce) tick();
 }
 function pushPoint() {
   const i = run.n; trailPos.set([run.x, run.y, height(run.x, run.y) + LIFT], i * 3);
@@ -469,10 +476,33 @@ show();
 function resize() { const { clientWidth: w, clientHeight: h } = canvas.parentElement; renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix(); camera.position.z = w / h < 1 ? 17 : 13; }
 addEventListener('resize', () => { resize(); if (reduce) tick(); }); resize();
 
-let drag = null, rotY = 0, velY = 0, tx = 0, ty = 0;
-canvas.addEventListener('pointerdown', e => { drag = e.clientX; canvas.setPointerCapture(e.pointerId); });
-canvas.addEventListener('pointermove', e => { if (drag !== null) { velY = (e.clientX - drag) * .004; drag = e.clientX; if (reduce) { rotY += velY; velY = 0; tick(); } } });
-canvas.addEventListener('pointerup', () => drag = null);
+// an invisible copy of the surface, for working out where a click lands
+const pickGeo = new THREE.PlaneGeometry(2 * SPAN, 2 * SPAN, 60, 60), pp = pickGeo.attributes.position;
+for (let i = 0; i < pp.count; i++) pp.setZ(i, height(pp.getX(i), pp.getY(i)));
+pickGeo.computeBoundingSphere();
+const pick = new THREE.Mesh(pickGeo, new THREE.MeshBasicMaterial({ visible: false, side: THREE.DoubleSide }));
+system.add(pick);
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2();
+function surfaceAt(e) {
+  const r = canvas.getBoundingClientRect();
+  ndc.set(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1);
+  scene.updateMatrixWorld(); ray.setFromCamera(ndc, camera);
+  const hit = ray.intersectObject(pick)[0];
+  return hit ? system.worldToLocal(hit.point.clone()) : null;
+}
+
+let drag = null, downAt = null, moved = 0, rotY = 0, velY = 0, tx = 0, ty = 0;
+canvas.addEventListener('pointerdown', e => { drag = e.clientX; downAt = [e.clientX, e.clientY]; moved = 0; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (drag !== null) {
+    moved = Math.max(moved, Math.hypot(e.clientX - downAt[0], e.clientY - downAt[1]));
+    velY = (e.clientX - drag) * .004; drag = e.clientX; if (reduce) { rotY += velY; velY = 0; tick(); }
+  } else if (e.pointerType === 'mouse') canvas.style.cursor = surfaceAt(e) ? 'crosshair' : 'grab';
+});
+canvas.addEventListener('pointerup', e => {
+  if (drag !== null && moved < 6) { const p = surfaceAt(e); if (p) dropAt(p.x, p.y); } // a click, not a drag
+  drag = null;
+});
 canvas.addEventListener('pointercancel', () => drag = null);
 if (!reduce) addEventListener('mousemove', e => { tx = (e.clientX / innerWidth - .5) * .25; ty = (e.clientY / innerHeight - .5) * .25; });
 
@@ -481,7 +511,7 @@ function tick() {
   const d = clock.getDelta(), t = reduce ? 0 : clock.elapsedTime;
   if (!reduce) {
     acc += Math.min(d, .25) * 1000;
-    while (acc > STEP_MS) { acc -= STEP_MS; if (!run.done) step(); else if ((run.hold += STEP_MS) > 2200) newRun(); }
+    while (acc > STEP_MS) { acc -= STEP_MS; if (!run.done) step(); else if ((run.hold += STEP_MS) > (run.user ? 4500 : 2200)) newRun(); }
     show();
   }
   rotY += velY; velY *= .94; if (drag === null && !reduce) rotY += .0006;
