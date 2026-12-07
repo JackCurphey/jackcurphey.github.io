@@ -149,3 +149,20 @@ test('plain wording', () => {
   const note1 = html.match(/id="note-01"[\s\S]*?<\/article>/)[0];
   assert.match(note1, /tweet-inbox-browser[\s\S]*<span class="mono">Status<\/span>\s*<p>Not public yet\.<\/p>/, 'Tweet Inbox status is not in the right column after the test counts');
 });
+
+// --- dark mode by default, with a switch to light ---
+test('dark by default, light on request', () => {
+  const html = page(), c = css();
+  assert.match(html, /<head>[\s\S]*localStorage[\s\S]*\|\| 'dark'[\s\S]*<\/head>/, 'theme does not default to dark before first paint');
+  assert.match(c, /\[data-theme="light"\]\s*\{[^}]*--paper:/, 'no light palette');
+  assert.match(c, /\[data-theme="dark"\]\s*\{[^}]*--paper:/, 'no dark palette');
+  assert.match(html, /<button[^>]*id="theme"[^>]*aria-label="/, 'no labelled theme switch');
+  assert.match(html, /name="color-scheme" content="dark light"/, 'no color-scheme meta');
+  const svgs = html.replace(/<script\b[\s\S]*?<\/script>/g, '');
+  assert.ok(!/(stroke|fill)="#(141413|E8412C)"/i.test(svgs), 'drawings have hard-coded colours that will not follow the theme');
+  const js = modules().join('\n');
+  assert.match(js, /localStorage\.setItem\('theme'/, 'the choice is not remembered');
+  assert.match(js, /themechange/, 'the 3D figure does not follow the theme');
+  assert.ok(!/0x141413|0xE8412C/.test(js), 'the 3D figure has hard-coded colours');
+  assert.match(js, /mode', tag:/, 'no theme command in the ⌘K menu');
+});
