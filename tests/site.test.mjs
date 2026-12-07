@@ -184,3 +184,13 @@ test('named Agent Inbox', () => {
   assert.match(html, /<a href="#note-01">Agent Inbox<\/a>/, 'no Index row for Agent Inbox');
   assert.match(html, /<h3>Agent Inbox\.<br>/, 'note 01 headline is not Agent Inbox');
 });
+
+// --- Jack: figure spans the full width, with the name and description layered over its left side ---
+test('hero: name layered over a full-width figure', () => {
+  const c = css(), js = modules().join('\n');
+  assert.match(c, /\.hero\s*>\s*\.fig\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0/, 'the figure does not fill the whole hero');
+  assert.match(c, /\.hero-text\s*\{[^}]*z-index:\s*1/, 'the name is not layered above the figure');
+  assert.match(c, /@media \(max-width: 860px\)\s*\{[^}]*\.hero\s*>\s*\.fig\s*\{[^}]*position:\s*relative/, 'phones do not fall back to stacking');
+  assert.match(js, /setViewOffset\(/, 'the landscape is not moved out from under the text');
+  assert.match(page(), /class="fig-still"[^>]*preserveAspectRatio="xMaxYMid meet"/, 'the still drawing sits under the text');
+});
