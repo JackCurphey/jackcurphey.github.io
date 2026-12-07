@@ -25,7 +25,7 @@ test('no placeholders', () => {
 test('reads without JS', () => {
   const html = withoutScripts(page());
   const text = textOf(html);
-  for (const s of ['Jack', 'Curphey', 'Field notes', 'Index', 'Agent Inbox']) assert.ok(text.includes(s), `missing text: ${s}`);
+  for (const s of ['Jack', 'Curphey', 'Index', 'Agent Inbox']) assert.ok(text.includes(s), `missing text: ${s}`);
   assert.match(html, /<tr[^>]*>(?:(?!<\/tr>)[\s\S])*Agent Inbox/, 'no index row for Agent Inbox');
   assert.match(html, /id="note-01"/, 'no element with id note-01');
   assert.match(html, /github\.com\/JackCurphey/, 'no GitHub link');
@@ -183,4 +183,21 @@ test('named Agent Inbox', () => {
   assert.ok(!/Tweet Inbox/.test(js), 'the ⌘K menu still says Tweet Inbox');
   assert.match(html, /<a href="#note-01">Agent Inbox<\/a>/, 'no Index row for Agent Inbox');
   assert.match(html, /<h3>Agent Inbox\.<br>/, 'note 01 headline is not Agent Inbox');
+});
+
+// --- Jack: figure spans the full width, with the name and description layered over its left side ---
+test('hero: name layered over a full-width figure', () => {
+  const c = css(), js = modules().join('\n');
+  assert.match(c, /\.hero\s*>\s*\.fig\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0/, 'the figure does not fill the whole hero');
+  assert.match(c, /\.hero-text\s*\{[^}]*z-index:\s*1/, 'the name is not layered above the figure');
+  assert.match(c, /@media \(max-width: 860px\)\s*\{[^}]*\.hero\s*>\s*\.fig\s*\{[^}]*position:\s*relative/, 'phones do not fall back to stacking');
+  assert.match(js, /setViewOffset\(/, 'the landscape is not moved out from under the text');
+  assert.match(page(), /class="fig-still"[^>]*preserveAspectRatio="xMaxYMid meet"/, 'the still drawing sits under the text');
+});
+
+// --- Jack: headline is just his name; bio in his words ---
+test('headline is the name only, with Jack\'s bio line', () => {
+  const html = page();
+  assert.match(html, /<h1[^>]*>Jack<br>Curphey\.<\/h1>/, 'headline is not just the name');
+  assert.match(html, /<p class="lede[^"]*">Mechanical Engineer learning all things AI using all things AI<\/p>/, "bio is not Jack's line");
 });
