@@ -123,15 +123,18 @@ test('Field Note 02: Botsmith', () => {
   assert.ok(text.includes('02 entries'), 'index count not updated');
 });
 
-test('rocket: still drawing shows the transfer, script flies it', () => {
+test('Fig. 1: gradient descent on a loss landscape', () => {
   const html = page();
   const fig = html.match(/<div class="fig[^"]*"[\s\S]*?<\/div>\s*<\/section>/)[0];
-  assert.match(fig, /id="still-transfer"/, 'no transfer path in the still drawing');
-  assert.match(fig, /id="still-rocket"/, 'no rocket in the still drawing');
+  assert.match(fig, /id="still-landscape"/, 'no landscape in the still drawing');
+  assert.match(fig, /id="still-path"/, 'no descent path in the still drawing');
+  assert.ok(!/rocket|transfer/i.test(fig), 'rocket leftovers in the figure');
   const js = modules().join('\n');
-  assert.match(js, /function keplerE\(/, 'transfer does not follow Kepler timing');
-  assert.match(js, /function rocketAt\(/, 'no rocket position function');
-  assert.match(js, /id="phase"|getElementById\('phase'\)/, 'no mission phase readout');
+  assert.match(js, /function loss\(/, 'no loss function');
+  assert.match(js, /function gradient\(/, 'no gradient function');
+  assert.ok(!/rocketAt|keplerE/.test(js), 'rocket code still present');
+  assert.match(js, /'Step ' \+/, 'readout does not show the step');
+  assert.match(fig, /Gradient descent/, 'caption does not name the figure');
 });
 
 // --- plain wording (Jack: no "title sentence + explanation sentence") ---
@@ -145,4 +148,21 @@ test('plain wording', () => {
   assert.ok(text.includes('More soon'), 'footer not updated');
   const note1 = html.match(/id="note-01"[\s\S]*?<\/article>/)[0];
   assert.match(note1, /tweet-inbox-browser[\s\S]*<span class="mono">Status<\/span>\s*<p>Not public yet\.<\/p>/, 'Tweet Inbox status is not in the right column after the test counts');
+});
+
+// --- dark mode by default, with a switch to light ---
+test('dark by default, light on request', () => {
+  const html = page(), c = css();
+  assert.match(html, /<head>[\s\S]*localStorage[\s\S]*\|\| 'dark'[\s\S]*<\/head>/, 'theme does not default to dark before first paint');
+  assert.match(c, /\[data-theme="light"\]\s*\{[^}]*--paper:/, 'no light palette');
+  assert.match(c, /\[data-theme="dark"\]\s*\{[^}]*--paper:/, 'no dark palette');
+  assert.match(html, /<button[^>]*id="theme"[^>]*aria-label="/, 'no labelled theme switch');
+  assert.match(html, /name="color-scheme" content="dark light"/, 'no color-scheme meta');
+  const svgs = html.replace(/<script\b[\s\S]*?<\/script>/g, '');
+  assert.ok(!/(stroke|fill)="#(141413|E8412C)"/i.test(svgs), 'drawings have hard-coded colours that will not follow the theme');
+  const js = modules().join('\n');
+  assert.match(js, /localStorage\.setItem\('theme'/, 'the choice is not remembered');
+  assert.match(js, /themechange/, 'the 3D figure does not follow the theme');
+  assert.ok(!/0x141413|0xE8412C/.test(js), 'the 3D figure has hard-coded colours');
+  assert.match(js, /mode', tag:/, 'no theme command in the ⌘K menu');
 });
