@@ -201,3 +201,11 @@ test('headline is the name only, with Jack\'s bio line', () => {
   assert.match(html, /<h1[^>]*>Jack<br>Curphey\.<\/h1>/, 'headline is not just the name');
   assert.match(html, /<p class="lede[^"]*">Mechanical Engineer learning all things AI using all things AI<\/p>/, "bio is not Jack's line");
 });
+
+// --- Jack: clicks over or near the layered text should still reach the figure ---
+test('clicks pass through the hero text to the figure', () => {
+  const c = css();
+  assert.match(c, /\.hero-text\s*\{[^}]*pointer-events:\s*none/, 'the text block swallows clicks meant for the figure');
+  assert.match(c, /\.hero-text a\s*\{[^}]*pointer-events:\s*auto/, 'the GitHub link would stop working');
+  assert.match(c, /@media \(max-width: 860px\)\s*\{[^@]*\.hero-text\s*\{[^}]*pointer-events:\s*auto/, 'phones lose text selection for no reason');
+});
