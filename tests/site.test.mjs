@@ -123,15 +123,18 @@ test('Field Note 02: Botsmith', () => {
   assert.ok(text.includes('02 entries'), 'index count not updated');
 });
 
-test('rocket: still drawing shows the transfer, script flies it', () => {
+test('Fig. 1: gradient descent on a loss landscape', () => {
   const html = page();
   const fig = html.match(/<div class="fig[^"]*"[\s\S]*?<\/div>\s*<\/section>/)[0];
-  assert.match(fig, /id="still-transfer"/, 'no transfer path in the still drawing');
-  assert.match(fig, /id="still-rocket"/, 'no rocket in the still drawing');
+  assert.match(fig, /id="still-landscape"/, 'no landscape in the still drawing');
+  assert.match(fig, /id="still-path"/, 'no descent path in the still drawing');
+  assert.ok(!/rocket|transfer/i.test(fig), 'rocket leftovers in the figure');
   const js = modules().join('\n');
-  assert.match(js, /function keplerE\(/, 'transfer does not follow Kepler timing');
-  assert.match(js, /function rocketAt\(/, 'no rocket position function');
-  assert.match(js, /id="phase"|getElementById\('phase'\)/, 'no mission phase readout');
+  assert.match(js, /function loss\(/, 'no loss function');
+  assert.match(js, /function gradient\(/, 'no gradient function');
+  assert.ok(!/rocketAt|keplerE/.test(js), 'rocket code still present');
+  assert.match(js, /'Step ' \+/, 'readout does not show the step');
+  assert.match(fig, /Gradient descent/, 'caption does not name the figure');
 });
 
 // --- plain wording (Jack: no "title sentence + explanation sentence") ---
