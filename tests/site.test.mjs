@@ -133,3 +133,14 @@ test('rocket: still drawing shows the transfer, script flies it', () => {
   assert.match(js, /function rocketAt\(/, 'no rocket position function');
   assert.match(js, /id="phase"|getElementById\('phase'\)/, 'no mission phase readout');
 });
+
+// --- plain wording (Jack: no "title sentence + explanation sentence") ---
+test('plain wording', () => {
+  const html = page(), text = textOf(html);
+  assert.ok(!/<p><b>/.test(html), 'a paragraph still opens with a bold title sentence');
+  assert.ok(!text.includes('Design notes'), '"Design notes" label is still there');
+  assert.match(html, /<h3>Tweet Inbox\.<br><span class="grey">Chrome extension\.<\/span><\/h3>/, 'Tweet Inbox headline is not the project name');
+  assert.match(html, /<h3>Botsmith\.<br><span class="grey">Discord bot kit\.<\/span><\/h3>/, 'Botsmith headline is not the project name');
+  assert.ok(text.includes('Not public yet'), 'Tweet Inbox should say it is not public yet');
+  assert.ok(text.includes('More soon'), 'footer not updated');
+});
