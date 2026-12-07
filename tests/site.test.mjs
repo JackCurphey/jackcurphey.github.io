@@ -143,4 +143,6 @@ test('plain wording', () => {
   assert.match(html, /<h3>Botsmith\.<br><span class="grey">Discord bot kit\.<\/span><\/h3>/, 'Botsmith headline is not the project name');
   assert.ok(text.includes('Not public yet'), 'Tweet Inbox should say it is not public yet');
   assert.ok(text.includes('More soon'), 'footer not updated');
+  const note1 = html.match(/id="note-01"[\s\S]*?<\/article>/)[0];
+  assert.match(note1, /tweet-inbox-browser[\s\S]*<span class="mono">Status<\/span>\s*<p>Not public yet\.<\/p>/, 'Tweet Inbox status is not in the right column after the test counts');
 });
