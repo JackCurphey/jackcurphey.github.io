@@ -309,3 +309,11 @@ test('the page background is the Dusk gradient, with its horizon on the hero lin
   assert.match(html, /--horizon: 100vh;/, 'without JavaScript the horizon has no fallback');
   assert.match(modules().join('\n'), /setProperty\('--horizon', [^)]*hero[^)]*getBoundingClientRect\(\)\.bottom/, 'the horizon is not measured from the hero');
 });
+
+// --- Jack, 2026-12-09: the dot field fades out at its left and right edges instead of stopping in a hard line ---
+test('the dots fade out towards the left and right edges', () => {
+  const js = modules().join('\n');
+  const visBody = (js.match(/function visible\([^)]*\)\s*\{([\s\S]*?)\n\}/) || [, ''])[1];
+  assert.match(visBody, /Math\.min\(px, W \/ dpr - px\) \/ sideFade/, 'the dots do not fade at both sides');
+  assert.match(js, /sideFade = Math\.min\(\d+, W \/ dpr \* [\d.]+\)/, 'the side fade has no width');
+});

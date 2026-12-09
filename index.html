@@ -479,6 +479,7 @@ colours();
 
 // Layout, worked out on resize: canvas size, cells, where the landscape sits, and where dots may show.
 let W, H, dpr, cell, cols, rows, img, view, rects = [], Z, GX, GY, VIS, balls = [];
+let sideFade = 1;
 const PAD = 20, RAMP = 28; // clear margin round each line of text, then a soft edge
 function textRects() { // every line of text and caption in the hero, as boxes in canvas pixels (CSS px)
   const c = canvas.getBoundingClientRect(), out = [];
@@ -498,9 +499,9 @@ const toLandXY = (px, py) => [(px - view.cx) / view.s, (py - view.cy) / view.s];
 const toPx = (x, y) => [view.cx + x * view.s, view.cy + y * view.s];
 function toLand(e) { const r = canvas.getBoundingClientRect(); return toLandXY(e.clientX - r.left, e.clientY - r.top); }
 const inside = (px, py) => px >= 0 && py >= 0 && px <= W / dpr && py <= H / dpr;
-// How strongly dots may show at a point (CSS px): fully, except in a soft margin round each line of text.
+// How strongly dots may show at a point (CSS px): fully, except in a soft margin round each line of text and towards the sides.
 function visible(px, py) {
-  let v = 1;
+  let v = Math.min(px, W / dpr - px) / sideFade; // fade out towards the left and right sides, the same on both
   for (const q of rects) { const dx = Math.max(q.l - px, 0, px - q.r), dy = Math.max(q.t - py, 0, py - q.b); v = Math.min(v, (Math.hypot(dx, dy) - PAD) / RAMP); }
   return Math.max(0, Math.min(1, v));
 }
@@ -510,7 +511,7 @@ function resize() {
   cell = 2 * Math.round(2 * dpr); // device px per dot cell; even, so a dot is exactly half a cell
   cols = Math.ceil(W / cell); rows = Math.ceil(H / cell);
   off.width = 2 * cols; off.height = 2 * rows; img = offCtx.createImageData(off.width, off.height);
-  rects = textRects(); fitView(W / dpr, H / dpr);
+  rects = textRects(); fitView(W / dpr, H / dpr); sideFade = Math.min(160, W / dpr * .1);
   // the landscape doesn't change, so heights, slopes and visibility are worked out once per cell
   const n = cols * rows; Z = new Float32Array(n); GX = new Float32Array(n); GY = new Float32Array(n); VIS = new Float32Array(n);
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
