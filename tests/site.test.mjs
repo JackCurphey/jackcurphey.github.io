@@ -34,13 +34,6 @@ test('reads without JS', () => {
   for (const [, n, shown] of counts) assert.equal(shown.trim(), n, `counter shows "${shown}" without JS, should show ${n}`);
 });
 
-test('Fig. 1 still image', () => {
-  const html = page();
-  const fig = html.match(/<div class="fig[^"]*"[\s\S]*?<\/div>\s*<\/section>/);
-  assert.ok(fig, 'no .fig block found');
-  assert.match(fig[0], /<svg\b/, 'no fallback <svg> inside .fig');
-});
-
 test('links', () => {
   const html = page();
   const hrefs = [...html.matchAll(/<a\b[^>]*\shref="([^"]*)"/g)].map(m => m[1]);
@@ -96,8 +89,7 @@ test('Agent Inbox claims match the extension', () => {
 test('reduce motion is honoured in script', () => {
   const js = modules().join('\n');
   assert.ok(!/behavior:\s*'smooth'/.test(js), 'smooth scrolling ignores reduce motion');
-  assert.match(js, /if \(!reduce\) addEventListener\('mousemove'/, 'mouse-follow ignores reduce motion');
-  assert.match(js, /if \(!reduce\) requestAnimationFrame\(tick\)/, 'render loop keeps running under reduce motion');
+  assert.match(js, /if \(ctx && !reduce\) start\(\)/, 'the hero animates under reduce motion');
 });
 
 test('keyboard and screen reader basics', () => {
@@ -125,20 +117,6 @@ test('Field Note 02: Botsmith', () => {
   assert.match(html, /Field Note 01 \/ 03/, 'note 01 label not updated');
   assert.match(html, /Field Note 02 \/ 03/, 'note 02 label not updated');
   assert.ok(text.includes('03 entries'), 'index count not updated');
-});
-
-test('Fig. 1: gradient descent on a loss landscape', () => {
-  const html = page();
-  const fig = html.match(/<div class="fig[^"]*"[\s\S]*?<\/div>\s*<\/section>/)[0];
-  assert.match(fig, /id="still-landscape"/, 'no landscape in the still drawing');
-  assert.match(fig, /id="still-path"/, 'no descent path in the still drawing');
-  assert.ok(!/rocket|transfer/i.test(fig), 'rocket leftovers in the figure');
-  const js = modules().join('\n');
-  assert.match(js, /function loss\(/, 'no loss function');
-  assert.match(js, /function gradient\(/, 'no gradient function');
-  assert.ok(!/rocketAt|keplerE/.test(js), 'rocket code still present');
-  assert.match(js, /'Step ' \+/, 'readout does not show the step');
-  assert.match(fig, /Gradient descent/, 'caption does not name the figure');
 });
 
 // --- plain wording (Jack: no "title sentence + explanation sentence") ---
@@ -171,64 +149,6 @@ test('dark by default, light on request', () => {
   assert.match(js, /mode', tag:/, 'no theme command in the ⌘K menu');
 });
 
-// --- click the landscape to drop the ball there (one at a time) ---
-test('click to drop a ball', () => {
-  const js = modules().join('\n');
-  assert.match(js, /function toLand\(/, 'clicks are not mapped onto the landscape');
-  assert.match(js, /function dropAt\(/, 'no function to start a run where clicked');
-  assert.match(page(), /aria-label="[^"]*Click the dots to drop/, 'screen readers are not told the dots can be clicked');
-});
-
-// Jack, 2026-12-09: no "move to light / click to drop" caption under the figure
-test('no how-to caption under the figure; the clock stays bottom right', () => {
-  assert.ok(!/id="how"|to drop<\/span>|Tap to drop|Move to light/.test(page()), 'the how-to caption is still on the page');
-  assert.match(page(), /#clock \{ margin-left: auto; \}/, 'the clock is not held at the right');
-});
-
-test('Fig. 1 is drawn as ordered dither', () => {
-  const js = modules().join('\n');
-  assert.match(js, /\[0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5\]/, 'no 4x4 ordered-dither matrix');
-  assert.match(js, /putImageData\(/, 'dots are not drawn in one pass');
-});
-
-// Jack, 2026-12-09: the light sliding back when the mouse left was jarring; it stays put instead
-test('the light follows the pointer and stays where it was left', () => {
-  const js = modules().join('\n');
-  assert.match(js, /if \(!reduce\) addEventListener\('mousemove'[^\n]*aim\./, 'the light does not follow the mouse');
-  assert.ok(!/mouseleave'[^\n]*(REST|aim\.)/.test(js), 'the light moves when the mouse leaves');
-  assert.match(js, /const tx = aimed \? aim\.x : REST\.x/, 'once the mouse has been over the hero, the light does not stay at its last spot');
-});
-
-test('several balls; a ball behind the text fades out', () => {
-  const js = modules().join('\n');
-  assert.match(js, /MAX_BALLS = 6/, 'no cap on how many balls can roll at once');
-  assert.match(js, /function dropAt\([^)]*\)\s*\{[^}]*visible\(/, 'a ball can be dropped behind the text');
-  const drawBody = (js.match(/function draw\([^)]*\)\s*\{([\s\S]*?)\n\}/) || [, ''])[1];
-  assert.match(drawBody, /globalAlpha = [^;\n]*visible\(/, 'a ball behind the text is drawn over it');
-  assert.match(drawBody, /if \(visible\([^)]*\) < [\d.]+\) continue/, 'trail squares are drawn behind the text');
-});
-
-// --- Jack, 2026-12-09: dots across the whole hero; denser dots mean lower ground ---
-test('dots span the whole hero, clear only round the text', () => {
-  const js = modules().join('\n');
-  const visBody = (js.match(/function visible\([^)]*\)\s*\{([\s\S]*?)\n\}/) || [, ''])[1];
-  assert.ok(visBody, 'no visible() function');
-  assert.ok(!/edge/.test(visBody), 'dots are still cut off left of the text');
-  assert.match(visBody, /rects/, 'dots are not cleared round each piece of text');
-  assert.match(js, /function textRects\(/, 'the text is not measured line by line');
-});
-
-test('denser dots mean lower ground', () => {
-  const js = modules().join('\n');
-  assert.match(js, /const depth = 1 - Math\.min\(1, Z\[k\] \/ Z_RANGE\)/, 'dot density does not follow depth');
-  assert.match(js, /let b = [^;]*\.\d+ \* depth/, 'depth is not part of the brightness');
-});
-
-test('drawing stops while the hero is off screen', () => {
-  const fig = modules().find(m => m.includes('function loss('));
-  assert.match(fig, /IntersectionObserver/, 'the figure keeps drawing when nobody can see it');
-});
-
 // --- Jack: rename Tweet Inbox to Agent Inbox on the page, so it makes sense at a glance ---
 test('named Agent Inbox', () => {
   const html = page(), text = textOf(html), js = modules().join('\n');
@@ -238,36 +158,11 @@ test('named Agent Inbox', () => {
   assert.match(html, /<h3>Agent Inbox\.<br>/, 'note 01 headline is not Agent Inbox');
 });
 
-// --- Jack: figure spans the full width, with the name and description layered over its left side ---
-test('hero: name layered over a full-width figure', () => {
-  const c = css(), js = modules().join('\n');
-  assert.match(c, /\.hero\s*>\s*\.fig\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0/, 'the figure does not fill the whole hero');
-  assert.match(c, /\.hero-text\s*\{[^}]*z-index:\s*1/, 'the name is not layered above the figure');
-  assert.match(c, /@media \(max-width: 860px\)\s*\{[^}]*\.hero\s*>\s*\.fig\s*\{[^}]*position:\s*relative/, 'phones do not fall back to stacking');
-  assert.match(js, /function textRects\(/, 'the landscape is not kept clear of the text');
-  assert.match(page(), /class="fig-still"[^>]*preserveAspectRatio="xMaxYMid meet"/, 'the still drawing sits under the text');
-});
-
 // --- Jack: headline is just his name; bio in his words ---
 test('headline is the name only, with Jack\'s bio line', () => {
   const html = page();
   assert.match(html, /<h1[^>]*>Jack<br>Curphey\.<\/h1>/, 'headline is not just the name');
   assert.match(html, /<p class="lede[^"]*">Mechanical Engineer learning all things AI using all things AI<\/p>/, "bio is not Jack's line");
-});
-
-// --- Jack: clicks over or near the layered text should still reach the figure ---
-test('clicks pass through the hero text to the figure', () => {
-  const c = css();
-  assert.match(c, /\.hero-text\s*\{[^}]*pointer-events:\s*none/, 'the text block swallows clicks meant for the figure');
-  assert.match(c, /\.hero-text a\s*\{[^}]*pointer-events:\s*auto/, 'the GitHub link would stop working');
-  assert.match(c, /@media \(max-width: 860px\)\s*\{[^@]*\.hero-text\s*\{[^}]*pointer-events:\s*auto/, 'phones lose text selection for no reason');
-});
-
-// --- Jack: the figure got cut off at some angles; fit it for every angle, every screen ---
-test('figure is fitted to the free space', () => {
-  const js = modules().join('\n');
-  assert.match(js, /function fitView\(/, 'no fitting step: the landscape is not placed in the free space');
-  assert.match(js, /fonts\??\.ready[^;]*resize/, 'the fit is not redone once the headline font has loaded');
 });
 
 // --- Jack: Wheelhouse as Field Note 03 — description and numbers only, closed source ---
@@ -310,14 +205,6 @@ test('the page background is the Dusk gradient, with its horizon on the hero lin
   assert.match(modules().join('\n'), /setProperty\('--horizon', [^)]*hero[^)]*getBoundingClientRect\(\)\.bottom/, 'the horizon is not measured from the hero');
 });
 
-// --- Jack, 2026-12-09: the dot field fades out at its left and right edges instead of stopping in a hard line ---
-test('the dots fade out towards the left and right edges', () => {
-  const js = modules().join('\n');
-  const visBody = (js.match(/function visible\([^)]*\)\s*\{([\s\S]*?)\n\}/) || [, ''])[1];
-  assert.match(visBody, /Math\.min\(px, W \/ dpr - px\) \/ sideFade/, 'the dots do not fade at both sides');
-  assert.match(js, /sideFade = Math\.min\(\d+, W \/ dpr \* [\d.]+\)/, 'the side fade has no width');
-});
-
 // --- Jack, 2026-12-09: more orange at the bottom of the first screen ---
 test('a sunset glow rises from the horizon, away from the notes labels', () => {
   const html = page();
@@ -336,3 +223,64 @@ test('the page colours follow the Dusk palette', () => {
   assert.ok(!/--red\b/.test(html), 'the accent is still called red');
   assert.match(html, /\[data-theme="dark"\] \{[^}]*--accent: #F[0-9A-F]{5};/i, 'dark mode has no sunset accent');
 });
+
+// --- Jack, 2026-12-09: the hero is mockup B, the name and bio denoised out of noise that fills the screen ---
+const diffusion = () => modules().find(m => m.includes('function sigmaAt(')) || '';
+
+test('the landscape figure is gone', () => {
+  const html = page();
+  assert.ok(!/id="land"|id="still-landscape"|class="fig\b/.test(html), 'the landscape figure is still in the page');
+  assert.ok(!/function loss\(|MAX_BALLS|BAYER/.test(modules().join('\n')), 'landscape code is still in the page');
+  assert.ok(!/id="how"|Move to light|to drop/.test(page()), 'an old how-to caption is still on the page');
+});
+
+test('the name and the bio are drawn as particles that settle out of noise', () => {
+  const js = diffusion();
+  assert.ok(js, 'no diffusion script with a noise schedule (sigmaAt)');
+  assert.match(js, /function gauss\(/, 'the noise is not Gaussian');
+  assert.match(js, /querySelector\('h1'\)/, 'the name is not sampled');
+  assert.match(js, /querySelector\('\.lede'\)/, 'the bio line is not sampled');
+  assert.match(js, /createRange\(\)/, 'words are not measured where the page put them');
+  assert.match(js, /fillText\(/, 'the letters are not drawn into a mask');
+  assert.match(js, /'t = ' \+/, 'no timestep readout');
+  assert.match(page(), /Reverse diffusion/, 'the caption does not name the figure');
+});
+
+test('the noise spans the whole screen, not the centred column', () => {
+  const html = page(), c = css(), js = diffusion();
+  assert.ok(html.indexOf('<canvas id="noise"') > -1 && html.indexOf('<canvas id="noise"') < html.indexOf('<div class="wrap">'), 'the canvas is inside the centred column');
+  assert.match(c, /#noise \{[^}]*position: absolute;[^}]*top: 0;[^}]*left: 0;[^}]*width: 100%;[^}]*height: var\(--horizon\)/, 'the canvas does not cover the window down to the hero line');
+  assert.match(c, /#noise \{[^}]*pointer-events: none/, 'the canvas blocks links and text selection');
+  assert.match(js, /gauss\(\) \* W/, 'the starting noise is not spread across the width');
+  assert.match(js, /gauss\(\) \* H/, 'the starting noise is not spread down the height');
+});
+
+test('the real text stays readable without JavaScript and with reduced motion', () => {
+  const html = page(), c = css(), js = diffusion();
+  assert.match(c, /\.diffusing h1, \.diffusing \.lede \{[^}]*color: transparent/, 'the text is not hidden only while the particles draw it');
+  assert.ok(!/(^|\})\s*h1 \{[^}]*color: transparent/.test(c), 'the heading is transparent even without the script');
+  assert.match(js, /if \(ctx && !reduce\) start\(\)/, 'reduced motion still animates');
+  assert.match(js, /classList\.add\('diffusing'\)/, 'the script does not mark the text as drawn');
+  assert.ok(!/<h1 class="reveal"|class="lede reveal"/.test(html), 'the name or bio still slides in, which would misplace the particles');
+});
+
+test('the pointer stirs noise back in, and it settles again', () => {
+  const js = diffusion();
+  assert.match(js, /(^|[\s;(])addEventListener\('pointermove'/m, 'the pointer is not read from the window');
+  assert.match(js, /decay = Math\.exp\(-dt \/ \d+\)[\s\S]*p\.s \*= decay/, 'stirred noise does not settle over time');
+});
+
+test('drawing stops while the hero is off screen or nothing moves', () => {
+  const js = diffusion();
+  assert.match(js, /IntersectionObserver/, 'it keeps drawing when nobody can see it');
+  assert.match(js, /if \(!moving\)/, 'it keeps drawing once everything has settled');
+});
+
+test('the text is measured again when the font loads and on resize; colours follow the theme', () => {
+  const js = diffusion();
+  assert.match(js, /fonts\??\.ready[^;]*build/, 'not re-measured once the headline font has loaded');
+  assert.match(js, /addEventListener\('resize'[^;]*build/, 'not re-measured on resize');
+  assert.match(js, /themechange/, 'colours do not follow the theme');
+  assert.match(js, /cssVar\('--accent'\)/, 'noise is not in the accent colour');
+});
+
