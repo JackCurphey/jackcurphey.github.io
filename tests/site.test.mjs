@@ -200,18 +200,22 @@ test('the page background is the Dusk gradient, with its horizon on the hero lin
   const html = page();
   assert.match(html, /\[data-theme="dark"\] \{[^}]*--sky: linear-gradient\(180deg,[^;]*var\(--horizon/, 'dark mode has no Dusk sky tied to the horizon');
   assert.match(html, /\[data-theme="light"\] \{[^}]*--sky: linear-gradient\(180deg,[^;]*var\(--horizon/, 'light mode has no Dusk sky tied to the horizon');
-  assert.match(html, /html \{ background: var\(--glow\), var\(--sky\), var\(--paper\);/, 'the page does not paint the sky');
+  assert.match(html, /html \{ background: var\(--sky\), var\(--paper\);/, 'the page does not paint the sky');
   assert.match(html, /--horizon: 100vh;/, 'without JavaScript the horizon has no fallback');
   assert.match(modules().join('\n'), /setProperty\('--horizon', [^)]*hero[^)]*getBoundingClientRect\(\)\.bottom/, 'the horizon is not measured from the hero');
 });
 
-// --- Jack, 2026-12-09: more orange at the bottom of the first screen ---
-test('a sunset glow rises from the horizon, away from the notes labels', () => {
+// --- Jack, 2026-12-09: more orange, but not as a spot of light: the orange starts higher and fades in gently over a longer stretch ---
+test('the orange starts well above the horizon and fades in gently, with no spot of light', () => {
   const html = page();
-  assert.match(html, /\[data-theme="dark"\] \{[^}]*--glow: radial-gradient\([^;]*at (\d+)% (?:calc\()?var\(--horizon\)/, 'dark mode has no glow on the horizon');
-  assert.match(html, /\[data-theme="light"\] \{[^}]*--glow: radial-gradient\([^;]*at (\d+)% (?:calc\()?var\(--horizon\)/, 'light mode has no glow on the horizon');
-  const x = +(html.match(/--glow: radial-gradient\([^;]*at (\d+)% (?:calc\()?var\(--horizon\)/) || [, 0])[1];
-  assert.ok(x >= 55, 'the glow is centred too far left, behind the notes labels');
+  assert.ok(!/--glow/.test(html), 'the spot of orange light is still there');
+  for (const theme of ['dark', 'light']) {
+    const sky = (html.match(new RegExp(`\\[data-theme="${theme}"\\] \\{[^}]*--sky: linear-gradient\\(([^;]*)\\);`)) || [, ''])[1];
+    const above = [...sky.matchAll(/#([0-9a-f]{6}) calc\(var\(--horizon\) - (\d+)px\)/gi)].map(m => ({ c: m[1], up: +m[2] }));
+    const warm = above.filter(({ c }) => parseInt(c.slice(0, 2), 16) > parseInt(c.slice(4, 6), 16)); // more red than blue
+    assert.ok(warm.some(s => s.up >= 300), `${theme}: the orange does not begin at least 300px above the horizon`);
+    assert.ok(above.length >= 4, `${theme}: too few steps above the horizon for a gentle fade`);
+  }
 });
 
 // --- Jack, 2026-12-09: every colour on the page follows the Dusk palette (purple, orange, near-black) ---
