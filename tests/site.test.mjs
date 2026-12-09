@@ -296,3 +296,19 @@ test('the hidden name and bio cannot be highlighted while the dots draw them', (
   assert.match(c, /\.diffusing h1, \.diffusing \.lede \{[^}]*-webkit-user-select: none/, 'Safari can still highlight the hidden text');
   assert.match(c, /\.diffusing h1, \.diffusing \.lede \{[^}]*cursor: default/, 'the text cursor still shows over the dots');
 });
+
+// --- Jack, 2026-12-09: the sky jumped into bright orange just below the first screen; it should change smoothly down the whole page ---
+test('the sky changes brightness gradually, with no sudden band', () => {
+  const html = page();
+  const lum = h => { const c = [0, 2, 4].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4); return .2126 * c[0] + .7152 * c[1] + .0722 * c[2]; };
+  for (const theme of ['dark', 'light']) {
+    const sky = (html.match(new RegExp(`\\[data-theme="${theme}"\\] \\{[^}]*--sky: linear-gradient\\(([^;]*)\\);`)) || [, ''])[1];
+    const stops = [...sky.matchAll(/#([0-9a-f]{6}) calc\(var\(--horizon\) ([+-]) (\d+)px\)/gi)].map(m => ({ c: m[1], y: (m[2] === '-' ? -1 : 1) * +m[3] }));
+    assert.ok(stops.length >= 6, `${theme}: not enough sky stops to read`);
+    for (let i = 1; i < stops.length; i++) {
+      const a = stops[i - 1], b = stops[i], slope = Math.abs(lum(b.c) - lum(a.c)) / (b.y - a.y);
+      assert.ok(slope <= .0006, `${theme}: brightness jumps between #${a.c} and #${b.c} (${a.y} to ${b.y}px from the horizon)`);
+    }
+    assert.ok(stops.at(-1).y >= 900, `${theme}: the sky reaches its final colour too soon below the horizon`);
+  }
+});

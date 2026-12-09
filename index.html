@@ -15,10 +15,10 @@
 <style>
   :root, [data-theme="dark"] {
     /* "Dusk": 1980s-90s Japanese airbrush sky. Navy at the top, warming slowly through violet, plum and rust down the hero
-       to an orange horizon on the hero's bottom line, then night. The warm tones stay dark enough above the horizon for
+       to its warmest just below the hero's bottom line, then slowly into night. No step changes brightness quickly. The warm tones stay dark enough above the horizon for
        the grey labels there to keep 4.5:1 contrast. */
     --horizon: 100vh; /* the hero's bottom edge in page pixels; the UI script measures it, this is the no-JavaScript fallback */
-    --sky: linear-gradient(180deg, #0a1238 0, #121f62 calc(var(--horizon) - 700px), #2a1f66 calc(var(--horizon) - 480px), #561f4a calc(var(--horizon) - 320px), #5e2236 calc(var(--horizon) - 180px), #6c2c1a calc(var(--horizon) - 24px), #c25a34 calc(var(--horizon) + 50px), #7a2a1c calc(var(--horizon) + 130px), #24111c calc(var(--horizon) + 240px), #0f0d17 calc(var(--horizon) + 560px));
+    --sky: linear-gradient(180deg, #0a1238 0, #121f62 calc(var(--horizon) - 700px), #2a1f66 calc(var(--horizon) - 480px), #561f4a calc(var(--horizon) - 320px), #5e2236 calc(var(--horizon) - 180px), #6c2c1a calc(var(--horizon) - 24px), #9a4428 calc(var(--horizon) + 140px), #3a1820 calc(var(--horizon) + 420px), #1c111a calc(var(--horizon) + 800px), #0f0d17 calc(var(--horizon) + 1200px));
     --paper: #0F0D17;   /* violet night */
     --paper-2: #1D1830;
     --ink: #F4E8DC;     /* warm cream */
@@ -29,7 +29,7 @@
     --grain-blend: screen; --grain-opacity: .09; --grain-invert: 1;
   }
   [data-theme="light"] {
-    --sky: linear-gradient(180deg, #e3e9f8 0, #e8edf9 calc(var(--horizon) - 700px), #ece9f4 calc(var(--horizon) - 480px), #f2e6ea calc(var(--horizon) - 300px), #f5dccf calc(var(--horizon) - 140px), #f6cdb4 calc(var(--horizon) - 24px), #f6c39e calc(var(--horizon) + 50px), #f4d8c2 calc(var(--horizon) + 150px), #F5EEE8 calc(var(--horizon) + 420px));
+    --sky: linear-gradient(180deg, #e3e9f8 0, #e8edf9 calc(var(--horizon) - 700px), #ece9f4 calc(var(--horizon) - 480px), #f2e4e6 calc(var(--horizon) - 300px), #f5d6c6 calc(var(--horizon) - 120px), #f6c8aa calc(var(--horizon) + 60px), #f5d2bc calc(var(--horizon) + 300px), #f5e0d2 calc(var(--horizon) + 600px), #F5EEE8 calc(var(--horizon) + 1000px));
     --paper: #F5EEE8;   /* peach cream */
     --paper-2: #EBDFDA;
     --ink: #1B1640;     /* deep indigo */
