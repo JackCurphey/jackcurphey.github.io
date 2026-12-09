@@ -13,7 +13,7 @@ Jack picked the "Field manual" direction, and he approved the clickable mockup (
 1. **One page** at jackcurphey.com in the Field manual style, matching the approved mockup. It has these parts, in order:
    - **Label row:** "JC / FIELD NOTES", the volume and date, and a ⌘K key.
    - **Hero:** the two-tone headline (Jack / Curphey. / Field notes.), with Jack's own one or two lines underneath.
-   - **Fig. 1:** the fine-line three.js orbit drawing. It moves, can be dragged, and follows the mouse slightly.
+   - **Fig. 1:** the fine-line three.js orbit drawing (replaced on 2026-12-09 by a dithered landscape; see `2026-12-09-dithered-hero-design.md`). It moves, can be dragged, and follows the mouse slightly.
    - **Index table:** 01 Tweet Inbox, and an empty 02 row.
    - **Field Note 01 poster:** headline, flow diagram, notes, stack, test counts, and a real screenshot.
    - **Footer:** a GitHub pill button and the colophon.

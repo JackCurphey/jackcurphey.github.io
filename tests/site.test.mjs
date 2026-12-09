@@ -52,8 +52,12 @@ test('links', () => {
   for (const [, target] of html.matchAll(/data-go="(#[^"]+)"/g)) assert.match(html, new RegExp(`id="${target.slice(1)}"`), `data-go to missing id: ${target}`);
 });
 
-test('three pinned', () => {
-  assert.match(page(), /"three":\s*"https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\//);
+// --- Jack, 2026-12-09: Fig. 1 is a dithered landscape on a plain canvas; three.js is gone ---
+test('no three.js: the hero draws on a plain canvas', () => {
+  const html = page();
+  assert.ok(!/type="importmap"/.test(html), 'the three.js import map is still there');
+  assert.ok(!/from 'three'|three\.module|cdn\.jsdelivr\.net\/npm\/three/.test(html), 'three.js is still loaded');
+  assert.match(modules().join('\n'), /getContext\('2d'\)/, 'the figure does not draw on a 2D canvas');
 });
 
 test('reduce motion', () => {
@@ -170,10 +174,34 @@ test('dark by default, light on request', () => {
 // --- click the landscape to drop the ball there (one at a time) ---
 test('click to drop a ball', () => {
   const js = modules().join('\n');
-  assert.match(js, /new THREE\.Raycaster\(/, 'clicks are not mapped onto the surface');
+  assert.match(js, /function toLand\(/, 'clicks are not mapped onto the landscape');
   assert.match(js, /function dropAt\(/, 'no function to start a run where clicked');
-  assert.match(js, /moved\s*[<>]=?\s*\d/, 'a drag would also count as a click');
   assert.match(page(), /click to drop/i, 'the caption does not say you can click');
+});
+
+test('Fig. 1 is drawn as ordered dither', () => {
+  const js = modules().join('\n');
+  assert.match(js, /\[0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5\]/, 'no 4x4 ordered-dither matrix');
+  assert.match(js, /putImageData\(/, 'dots are not drawn in one pass');
+});
+
+test('the light follows the pointer and eases back when it leaves', () => {
+  const js = modules().join('\n');
+  assert.match(js, /if \(!reduce\) addEventListener\('mousemove'[^\n]*aim\./, 'the light does not follow the mouse');
+  assert.match(js, /mouseleave'[^\n]*REST/, 'the light does not return when the mouse leaves');
+});
+
+test('several balls, and none ever rolls under the text', () => {
+  const js = modules().join('\n');
+  assert.match(js, /MAX_BALLS = 6/, 'no cap on how many balls can roll at once');
+  const stepBody = (js.match(/function step\(b\)\s*\{([\s\S]*?)\n\}/) || [, ''])[1];
+  assert.match(stepBody, /if \(visible\([^)]*\) < [\d.]+\)[^\n]*done = true/, 'a ball can roll out from under the dots');
+  assert.match(js, /function dropAt\([^)]*\)\s*\{[^}]*visible\(/, 'a ball can be dropped behind the text');
+});
+
+test('drawing stops while the hero is off screen', () => {
+  const fig = modules().find(m => m.includes('function loss('));
+  assert.match(fig, /IntersectionObserver/, 'the figure keeps drawing when nobody can see it');
 });
 
 // --- Jack: rename Tweet Inbox to Agent Inbox on the page, so it makes sense at a glance ---
@@ -191,7 +219,7 @@ test('hero: name layered over a full-width figure', () => {
   assert.match(c, /\.hero\s*>\s*\.fig\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0/, 'the figure does not fill the whole hero');
   assert.match(c, /\.hero-text\s*\{[^}]*z-index:\s*1/, 'the name is not layered above the figure');
   assert.match(c, /@media \(max-width: 860px\)\s*\{[^}]*\.hero\s*>\s*\.fig\s*\{[^}]*position:\s*relative/, 'phones do not fall back to stacking');
-  assert.match(js, /setViewOffset\(/, 'the landscape is not moved out from under the text');
+  assert.match(js, /function textEdge\(/, 'the landscape is not moved out from under the text');
   assert.match(page(), /class="fig-still"[^>]*preserveAspectRatio="xMaxYMid meet"/, 'the still drawing sits under the text');
 });
 
@@ -210,18 +238,10 @@ test('clicks pass through the hero text to the figure', () => {
   assert.match(c, /@media \(max-width: 860px\)\s*\{[^@]*\.hero-text\s*\{[^}]*pointer-events:\s*auto/, 'phones lose text selection for no reason');
 });
 
-// --- Jack: the base plate's tick marks were on two sides only ---
-test('base plate has tick marks on all four sides', () => {
-  const js = modules().join('\n');
-  for (const [side, re] of [['front', /Vector3\(t, -SPAN - l, zb\)/], ['back', /Vector3\(t, SPAN \+ l, zb\)/], ['left', /Vector3\(-SPAN - l, t, zb\)/], ['right', /Vector3\(SPAN \+ l, t, zb\)/]])
-    assert.match(js, re, `no tick marks on the ${side} side`);
-});
-
 // --- Jack: the figure got cut off at some angles; fit it for every angle, every screen ---
-test('figure is fitted to the free space at every angle', () => {
+test('figure is fitted to the free space', () => {
   const js = modules().join('\n');
-  assert.match(js, /function fitView\(/, 'no fitting step: the camera distance is a fixed guess');
-  assert.ok(!/camera\.position\.z = 15\.5|camera\.position\.z = w \/ h < 1/.test(js), 'hard-coded camera distances are still there');
+  assert.match(js, /function fitView\(/, 'no fitting step: the landscape is not placed in the free space');
   assert.match(js, /fonts\??\.ready[^;]*resize/, 'the fit is not redone once the headline font has loaded');
 });
 
