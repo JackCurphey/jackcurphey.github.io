@@ -70,7 +70,7 @@
   .hero-text a { pointer-events: auto; }
   /* Fig. 1: the name and bio, denoised. The canvas spans the window, from the top of the page to the hero's bottom line. */
   #noise { position: absolute; top: 0; left: 0; width: 100%; height: var(--horizon); pointer-events: none; display: block; }
-  .diffusing h1, .diffusing .lede { color: transparent; } /* only while the script draws them as particles */
+  .diffusing h1, .diffusing .lede { color: transparent; -webkit-user-select: none; user-select: none; cursor: default; } /* only while the script draws them as particles: the dots are the text, so the hidden copy can't be highlighted. Screen readers still read it */
   .hero .cap { position: absolute; left: 56%; right: 20px; display: flex; justify-content: space-between; z-index: 1; pointer-events: none; }
   .hero .cap.top { top: 18px; } .hero .cap.bot { bottom: 18px; }
   #tstep { margin-left: auto; }

@@ -288,3 +288,11 @@ test('the text is measured again when the font loads and on resize; colours foll
   assert.match(js, /cssVar\('--accent'\)/, 'noise is not in the accent colour');
 });
 
+
+// --- Jack, 2026-12-09: the name and bio are drawn by the dots, so the hidden text under them can't be highlighted ---
+test('the hidden name and bio cannot be highlighted while the dots draw them', () => {
+  const c = css();
+  assert.match(c, /\.diffusing h1, \.diffusing \.lede \{[^}]*user-select: none/, 'the hidden text can still be highlighted');
+  assert.match(c, /\.diffusing h1, \.diffusing \.lede \{[^}]*-webkit-user-select: none/, 'Safari can still highlight the hidden text');
+  assert.match(c, /\.diffusing h1, \.diffusing \.lede \{[^}]*cursor: default/, 'the text cursor still shows over the dots');
+});
