@@ -73,6 +73,7 @@
   #land { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
   .fig .cap { position: absolute; left: 20px; right: 20px; display: flex; justify-content: space-between; }
   .fig .cap.top { top: 18px; } .fig .cap.bot { bottom: 18px; }
+  #clock { margin-left: auto; }
 
   /* index */
   .section-head { display: flex; justify-content: space-between; align-items: baseline; padding: 64px 0 20px; border-bottom: 1px solid var(--rule); }
@@ -173,7 +174,7 @@
       </svg>
       <canvas id="land" aria-label="Dotted drawing of a loss landscape. Click the dots to drop a ball that rolls downhill by gradient descent."></canvas>
       <div class="cap top mono"><span>Fig. 1</span><span id="phase">Gradient descent / dithered</span></div>
-      <div class="cap bot mono"><span id="how">Move to light · click to drop</span><span id="clock" class="hide-sm">—</span></div>
+      <div class="cap bot mono"><span id="clock" class="hide-sm">—</span></div>
     </div>
   </section>
 
@@ -457,8 +458,6 @@ if (ctx) start();
 
 function start() {
 fig.classList.add('live'); // hides the still drawing
-const touch = matchMedia('(hover: none)').matches;
-if (touch) document.getElementById('how').textContent = 'Tap to drop';
 const Z_RANGE = 2.6; // height (square root of loss above the lowest point) at which dots run out
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16); // 4x4 ordered dither
 const off = document.createElement('canvas'), offCtx = off.getContext('2d');

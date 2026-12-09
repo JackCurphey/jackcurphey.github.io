@@ -176,7 +176,13 @@ test('click to drop a ball', () => {
   const js = modules().join('\n');
   assert.match(js, /function toLand\(/, 'clicks are not mapped onto the landscape');
   assert.match(js, /function dropAt\(/, 'no function to start a run where clicked');
-  assert.match(page(), /click to drop/i, 'the caption does not say you can click');
+  assert.match(page(), /aria-label="[^"]*Click the dots to drop/, 'screen readers are not told the dots can be clicked');
+});
+
+// Jack, 2026-12-09: no "move to light / click to drop" caption under the figure
+test('no how-to caption under the figure; the clock stays bottom right', () => {
+  assert.ok(!/id="how"|to drop<\/span>|Tap to drop|Move to light/.test(page()), 'the how-to caption is still on the page');
+  assert.match(page(), /#clock \{ margin-left: auto; \}/, 'the clock is not held at the right');
 });
 
 test('Fig. 1 is drawn as ordered dither', () => {

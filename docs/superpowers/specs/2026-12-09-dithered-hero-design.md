@@ -46,3 +46,4 @@ dithered dots (ordered 4×4 dither, one colour), and make it interactive:
 | The landscape is placed so both low points sit to the right of the text | Balls settle in the low points, so they rest where they can be seen. |
 | Balls can roll behind the text, but fade out while there | A ball heading for a low point shouldn't stop at the edge of the text's clear margin. Fading keeps the text clean. |
 | The light stays where the mouse left it, instead of sliding back to its drift (Jack) | The slide back to the top was jarring. Before the mouse first comes over the hero, and on phones, the light still drifts slowly. |
+| The "Move to light · click to drop" caption is removed (Jack) | He did not want the instructions on the page. The canvas label still tells screen readers the dots can be clicked, and the clock stays bottom right. |
