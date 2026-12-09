@@ -41,3 +41,7 @@ dithered dots (ordered 4×4 dither, one colour), and make it interactive:
 | Up to six balls instead of one at a time | The mockup Jack tried allowed several. The readout follows the newest ball. |
 | Keep the SVG still drawing as the no-JavaScript fallback | An existing test and behaviour. It still shows the wireframe; changing it is out of scope. |
 | Colophon "three.js" becomes "Canvas" | The page no longer uses three.js. |
+| Dots span the whole hero, not just the right side (Jack, after trying the first build) | Nothing in the hero is clickable apart from the GitHub link, so the landscape can fill it. A soft clear margin is kept round each line of text and each caption, so the text stays readable and his "nothing under text" check still holds. |
+| Dot density shows depth: the lower the ground, the denser the dots (Jack) | The first build shaded by slope towards the light, so the densest dots were the lit slopes, not the low points, and settled balls looked like they had stopped to one side. Now depth drives density, and the light only adds a soft glow and a little slope shading. |
+| The landscape is placed so both low points sit to the right of the text | Balls settle in the low points, so they rest where they can be seen. |
+| Balls can roll behind the text, but fade out while there | A ball heading for a low point shouldn't stop at the edge of the text's clear margin. Fading keeps the text clean. |

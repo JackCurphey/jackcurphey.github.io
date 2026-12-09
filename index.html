@@ -459,6 +459,7 @@ function start() {
 fig.classList.add('live'); // hides the still drawing
 const touch = matchMedia('(hover: none)').matches;
 if (touch) document.getElementById('how').textContent = 'Tap to drop';
+const Z_RANGE = 2.6; // height (square root of loss above the lowest point) at which dots run out
 const BAYER = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5].map(v => (v + .5) / 16); // 4x4 ordered dither
 const off = document.createElement('canvas'), offCtx = off.getContext('2d');
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
@@ -468,26 +469,31 @@ function colours() { ink = cssVar('--ink'); red = cssVar('--red'); inkRGB = rgb(
 colours();
 
 // Layout, worked out on resize: canvas size, cells, where the landscape sits, and where dots may show.
-let W, H, dpr, cell, cols, rows, img, view, edge, Z, GX, GY, VIS, balls = [];
-function textEdge() { // right edge of the name, bio and notes, in canvas pixels (CSS px); phones stack, so no edge
-  if (innerWidth <= 860) return -Infinity;
-  const left = canvas.getBoundingClientRect().left; let right = 0;
-  hero.querySelectorAll('h1, .lede, .hero-meta').forEach(el => { const r = document.createRange(); r.selectNodeContents(el); right = Math.max(right, r.getBoundingClientRect().right); });
-  return right - left;
+let W, H, dpr, cell, cols, rows, img, view, rects = [], Z, GX, GY, VIS, balls = [];
+const PAD = 20, RAMP = 28; // clear margin round each line of text, then a soft edge
+function textRects() { // every line of text and caption in the hero, as boxes in canvas pixels (CSS px)
+  const c = canvas.getBoundingClientRect(), out = [];
+  hero.querySelectorAll('h1, .lede, .hero-meta dt, .hero-meta dd, .fig .cap span').forEach(el => {
+    const r = document.createRange(); r.selectNodeContents(el);
+    for (const q of r.getClientRects()) if (q.width) out.push({ l: q.left - c.left, t: q.top - c.top, r: q.right - c.left, b: q.bottom - c.top, main: !el.closest('.fig') });
+  });
+  return out;
 }
-function fitView(w, h) { // fit the landscape's square into the free part of the hero
-  const f = innerWidth <= 860 ? { l: 12, r: w - 12, t: 42, b: h - 40 } : { l: Math.min(edge + 32, w * .6), r: w - 16, t: 64, b: h - 56 };
-  view = { s: Math.min(f.r - f.l, f.b - f.t) / (2 * SPAN), cx: (f.l + f.r) / 2, cy: (f.t + f.b) / 2 };
+function fitView(w, h) { // the landscape fills the hero, placed so its two low points sit right of the text
+  if (innerWidth <= 860) { view = { s: Math.min(w, h) / (2 * SPAN), cx: w / 2, cy: h / 2 }; return; } // phones: the figure sits below the text
+  const textRight = Math.max(0, ...rects.filter(q => q.main).map(q => q.r)), m = 64;
+  const s = Math.min(h / (2 * SPAN), (w - textRight - 2 * m) / 2.6); // the low points are at x = -1.35 and x = 1.25
+  view = { s, cx: (textRight + m + 1.35 * s + w - m - 1.25 * s) / 2, cy: h / 2 };
 }
 const toLandXY = (px, py) => [(px - view.cx) / view.s, (py - view.cy) / view.s];
 const toPx = (x, y) => [view.cx + x * view.s, view.cy + y * view.s];
 function toLand(e) { const r = canvas.getBoundingClientRect(); return toLandXY(e.clientX - r.left, e.clientY - r.top); }
-// How strongly dots may show at a point (CSS px): none left of the text, none in the caption bands at top and bottom.
+const inside = (px, py) => px >= 0 && py >= 0 && px <= W / dpr && py <= H / dpr;
+// How strongly dots may show at a point (CSS px): fully, except in a soft margin round each line of text.
 function visible(px, py) {
-  const w = W / dpr, h = H / dpr;
-  const side = edge === -Infinity ? 1 : (px - edge - 24) / (w * .16);
-  const top = (py - 44) / 36, bottom = (h - 44 - py) / 36;
-  return Math.max(0, Math.min(1, side, top, bottom));
+  let v = 1;
+  for (const q of rects) { const dx = Math.max(q.l - px, 0, px - q.r), dy = Math.max(q.t - py, 0, py - q.b); v = Math.min(v, (Math.hypot(dx, dy) - PAD) / RAMP); }
+  return Math.max(0, Math.min(1, v));
 }
 function resize() {
   dpr = Math.min(devicePixelRatio || 1, 2);
@@ -495,17 +501,17 @@ function resize() {
   cell = 2 * Math.round(2 * dpr); // device px per dot cell; even, so a dot is exactly half a cell
   cols = Math.ceil(W / cell); rows = Math.ceil(H / cell);
   off.width = 2 * cols; off.height = 2 * rows; img = offCtx.createImageData(off.width, off.height);
-  edge = textEdge(); fitView(W / dpr, H / dpr);
+  rects = textRects(); fitView(W / dpr, H / dpr);
   // the landscape doesn't change, so heights, slopes and visibility are worked out once per cell
   const n = cols * rows; Z = new Float32Array(n); GX = new Float32Array(n); GY = new Float32Array(n); VIS = new Float32Array(n);
   for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
     const px = (i + .5) * cell / dpr, py = (j + .5) * cell / dpr, k = j * cols + i;
     VIS[k] = visible(px, py); if (!VIS[k]) continue;
     const [x, y] = toLandXY(px, py), [gx, gy] = gradient(x, y);
-    Z[k] = loss(x, y) - lossMin; GX[k] = gx; GY[k] = gy;
+    Z[k] = Math.sqrt(loss(x, y) - lossMin); GX[k] = gx; GY[k] = gy; // square root, so high ground far out still gets a few dots
   }
-  // after a resize the dots move: drop any ball or trail that no longer sits on them
-  balls = balls.filter(b => shows(b.x, b.y) >= .1); for (const b of balls) b.trail = b.trail.filter(([x, y]) => shows(x, y) >= .1);
+  // after a resize the landscape moves: drop any ball now outside the hero
+  balls = balls.filter(b => inside(...toPx(b.x, b.y)));
   draw();
 }
 
@@ -532,7 +538,7 @@ function step(b) {
   const nx = b.x + b.vx, ny = b.y + b.vy;
   b.px = b.x; b.py = b.y;
   const [qx, qy] = toPx(nx, ny);
-  if (visible(qx, qy) < .1) { b.vx = b.vy = 0; b.done = true; return; } // stops at the edge of the dots, never under the text
+  if (!inside(qx, qy)) { b.vx = b.vy = 0; b.done = true; return; } // stops at the edge of the hero
   b.x = nx; b.y = ny; b.n++; b.trail.push([b.x, b.y]);
   if (b.n >= MAX_STEPS || (Math.hypot(gx, gy) < 2e-3 && Math.hypot(b.vx, b.vy) < 1e-3)) b.done = true;
 }
@@ -560,8 +566,9 @@ function draw(frac = 1) {
     const k = j * cols + i, v = VIS[k]; if (!v) continue;
     const [x, y] = toLandXY((i + .5) * cell / dpr, (j + .5) * cell / dpr);
     let dx = x - light.x, dy = y - light.y; const dist = Math.hypot(dx, dy) || 1; dx /= dist; dy /= dist;
-    // slopes facing the light come out brighter, valleys a little brighter, plus a soft glow under the light
-    let b = .42 - .5 * (GX[k] * dx + GY[k] * dy) - .12 * Z[k] + .4 * Math.exp(-dist * dist / .5);
+    // the lower the ground, the denser the dots; the light adds a little slope shading and a soft glow
+    const depth = 1 - Math.min(1, Z[k] / Z_RANGE);
+    let b = .02 + .9 * depth * depth - .12 * (GX[k] * dx + GY[k] * dy) + .22 * Math.exp(-dist * dist / .5);
     b = Math.max(0, Math.min(1, b)) * v;
     if (b <= BAYER[(j % 4) * 4 + (i % 4)]) continue;
     const p = (2 * j * w2 + 2 * i) * 4; d[p] = r; d[p + 1] = g; d[p + 2] = bl; d[p + 3] = 255;
@@ -572,10 +579,11 @@ function draw(frac = 1) {
   // trails as small squares, balls in the accent colour
   const sq = cell / 2;
   for (const b of balls) {
-    ctx.globalAlpha = b.user && b.done ? Math.max(0, 1 - Math.max(0, b.hold - 4500) / 1000) : 1;
-    ctx.fillStyle = ink;
-    for (const [x, y] of b.trail) { const [px, py] = toPx(x, y); ctx.fillRect(px * dpr - sq / 2, py * dpr - sq / 2, sq, sq); }
+    const fade = b.user && b.done ? Math.max(0, 1 - Math.max(0, b.hold - 4500) / 1000) : 1;
+    ctx.globalAlpha = fade; ctx.fillStyle = ink;
+    for (const [x, y] of b.trail) { const [px, py] = toPx(x, y); if (visible(px, py) < .5) continue; ctx.fillRect(px * dpr - sq / 2, py * dpr - sq / 2, sq, sq); }
     const [px, py] = toPx(b.px + (b.x - b.px) * frac, b.py + (b.y - b.py) * frac);
+    ctx.globalAlpha = fade * visible(px, py); // a ball rolling behind the text fades out
     ctx.fillStyle = red; ctx.beginPath(); ctx.arc(px * dpr, py * dpr, 5 * dpr, 0, 2 * Math.PI); ctx.fill();
   }
   ctx.globalAlpha = 1;
@@ -584,6 +592,7 @@ function draw(frac = 1) {
 addEventListener('themechange', () => { colours(); draw(); });
 document.fonts?.ready.then(() => resize());
 addEventListener('resize', () => resize());
+hero.addEventListener('transitionend', e => { if (e.propertyName === 'transform') resize(); }); // the text slides into place on load
 resize();
 balls.push(newBall(undefined, undefined, false));
 if (reduce) { const b = balls[0]; while (!b.done) step(b); b.px = b.x; b.py = b.y; draw(); }

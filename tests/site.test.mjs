@@ -191,12 +191,29 @@ test('the light follows the pointer and eases back when it leaves', () => {
   assert.match(js, /mouseleave'[^\n]*REST/, 'the light does not return when the mouse leaves');
 });
 
-test('several balls, and none ever rolls under the text', () => {
+test('several balls; a ball behind the text fades out', () => {
   const js = modules().join('\n');
   assert.match(js, /MAX_BALLS = 6/, 'no cap on how many balls can roll at once');
-  const stepBody = (js.match(/function step\(b\)\s*\{([\s\S]*?)\n\}/) || [, ''])[1];
-  assert.match(stepBody, /if \(visible\([^)]*\) < [\d.]+\)[^\n]*done = true/, 'a ball can roll out from under the dots');
   assert.match(js, /function dropAt\([^)]*\)\s*\{[^}]*visible\(/, 'a ball can be dropped behind the text');
+  const drawBody = (js.match(/function draw\([^)]*\)\s*\{([\s\S]*?)\n\}/) || [, ''])[1];
+  assert.match(drawBody, /globalAlpha = [^;\n]*visible\(/, 'a ball behind the text is drawn over it');
+  assert.match(drawBody, /if \(visible\([^)]*\) < [\d.]+\) continue/, 'trail squares are drawn behind the text');
+});
+
+// --- Jack, 2026-12-09: dots across the whole hero; denser dots mean lower ground ---
+test('dots span the whole hero, clear only round the text', () => {
+  const js = modules().join('\n');
+  const visBody = (js.match(/function visible\([^)]*\)\s*\{([\s\S]*?)\n\}/) || [, ''])[1];
+  assert.ok(visBody, 'no visible() function');
+  assert.ok(!/edge/.test(visBody), 'dots are still cut off left of the text');
+  assert.match(visBody, /rects/, 'dots are not cleared round each piece of text');
+  assert.match(js, /function textRects\(/, 'the text is not measured line by line');
+});
+
+test('denser dots mean lower ground', () => {
+  const js = modules().join('\n');
+  assert.match(js, /const depth = 1 - Math\.min\(1, Z\[k\] \/ Z_RANGE\)/, 'dot density does not follow depth');
+  assert.match(js, /let b = [^;]*\.\d+ \* depth/, 'depth is not part of the brightness');
 });
 
 test('drawing stops while the hero is off screen', () => {
@@ -219,7 +236,7 @@ test('hero: name layered over a full-width figure', () => {
   assert.match(c, /\.hero\s*>\s*\.fig\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0/, 'the figure does not fill the whole hero');
   assert.match(c, /\.hero-text\s*\{[^}]*z-index:\s*1/, 'the name is not layered above the figure');
   assert.match(c, /@media \(max-width: 860px\)\s*\{[^}]*\.hero\s*>\s*\.fig\s*\{[^}]*position:\s*relative/, 'phones do not fall back to stacking');
-  assert.match(js, /function textEdge\(/, 'the landscape is not moved out from under the text');
+  assert.match(js, /function textRects\(/, 'the landscape is not kept clear of the text');
   assert.match(page(), /class="fig-still"[^>]*preserveAspectRatio="xMaxYMid meet"/, 'the still drawing sits under the text');
 });
 
