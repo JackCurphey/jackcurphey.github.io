@@ -14,6 +14,10 @@
 <link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
   :root, [data-theme="dark"] {
+    /* "Dusk": 1980s-90s Japanese airbrush sky. Navy down the hero, an orange horizon on the hero's bottom line, then night.
+       The sky stays deep just above the horizon so the grey labels there keep 4.5:1 contrast. */
+    --horizon: 100vh; /* the hero's bottom edge in page pixels; the UI script measures it, this is the no-JavaScript fallback */
+    --sky: linear-gradient(180deg, #0a1238 0, #121f62 calc(var(--horizon) - 200px), #16236c calc(var(--horizon) - 24px), #c25a34 calc(var(--horizon) + 50px), #7a2a1c calc(var(--horizon) + 130px), #2a120f calc(var(--horizon) + 240px), #121211 calc(var(--horizon) + 560px));
     --paper: #121211;
     --paper-2: #1E1D1B;
     --ink: #ECE6D8;
@@ -24,6 +28,7 @@
     --grain-blend: screen; --grain-opacity: .09; --grain-invert: 1;
   }
   [data-theme="light"] {
+    --sky: linear-gradient(180deg, #e3e9f8 0, #e8edf9 calc(var(--horizon) - 200px), #f0eaf1 calc(var(--horizon) - 24px), #f6c39e calc(var(--horizon) + 50px), #f4d8c2 calc(var(--horizon) + 150px), #f1ece1 calc(var(--horizon) + 420px));
     --paper: #F1ECE1;
     --paper-2: #E8E2D4;
     --ink: #141413;
@@ -39,7 +44,7 @@
     --pad: clamp(20px, 4vw, 56px);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { background: var(--paper); color: var(--ink); }
+  html { background: var(--sky), var(--paper); color: var(--ink); }
   body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
   body::after { /* film grain */
     content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: var(--grain-opacity); mix-blend-mode: var(--grain-blend); filter: invert(var(--grain-invert));
@@ -367,6 +372,11 @@
 window.__uiReady = true;
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const behavior = reduce ? 'auto' : 'smooth';
+
+// put the background's horizon on the hero's bottom line, whatever the screen size
+const heroBox = document.querySelector('.hero');
+const setHorizon = () => document.documentElement.style.setProperty('--horizon', Math.round(heroBox.getBoundingClientRect().bottom + scrollY) + 'px');
+setHorizon(); new ResizeObserver(setHorizon).observe(heroBox); addEventListener('resize', setHorizon);
 
 /* ---------- reveal + counters ---------- */
 const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });

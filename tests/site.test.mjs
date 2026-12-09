@@ -299,3 +299,13 @@ test('long counters scale with their own column, with a gap between columns', ()
   assert.match(c, /\.big\.long\s*\{[^}]*font-size:\s*clamp\([^)]*cqi/, 'long numbers are sized by screen width, not by their column');
   assert.match(c, /\.stats\s*\{[^}]*column-gap/, 'no gap between the two numbers');
 });
+
+// --- Jack, 2026-12-09: "Dusk" airbrush background instead of a flat page ---
+test('the page background is the Dusk gradient, with its horizon on the hero line', () => {
+  const html = page();
+  assert.match(html, /\[data-theme="dark"\] \{[^}]*--sky: linear-gradient\(180deg,[^;]*var\(--horizon/, 'dark mode has no Dusk sky tied to the horizon');
+  assert.match(html, /\[data-theme="light"\] \{[^}]*--sky: linear-gradient\(180deg,[^;]*var\(--horizon/, 'light mode has no Dusk sky tied to the horizon');
+  assert.match(html, /html \{ background: var\(--sky\), var\(--paper\);/, 'the page does not paint the sky');
+  assert.match(html, /--horizon: 100vh;/, 'without JavaScript the horizon has no fallback');
+  assert.match(modules().join('\n'), /setProperty\('--horizon', [^)]*hero[^)]*getBoundingClientRect\(\)\.bottom/, 'the horizon is not measured from the hero');
+});
