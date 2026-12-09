@@ -45,3 +45,4 @@ dithered dots (ordered 4×4 dither, one colour), and make it interactive:
 | Dot density shows depth: the lower the ground, the denser the dots (Jack) | The first build shaded by slope towards the light, so the densest dots were the lit slopes, not the low points, and settled balls looked like they had stopped to one side. Now depth drives density, and the light only adds a soft glow and a little slope shading. |
 | The landscape is placed so both low points sit to the right of the text | Balls settle in the low points, so they rest where they can be seen. |
 | Balls can roll behind the text, but fade out while there | A ball heading for a low point shouldn't stop at the edge of the text's clear margin. Fading keeps the text clean. |
+| The light stays where the mouse left it, instead of sliding back to its drift (Jack) | The slide back to the top was jarring. Before the mouse first comes over the hero, and on phones, the light still drifts slowly. |

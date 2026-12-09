@@ -185,10 +185,12 @@ test('Fig. 1 is drawn as ordered dither', () => {
   assert.match(js, /putImageData\(/, 'dots are not drawn in one pass');
 });
 
-test('the light follows the pointer and eases back when it leaves', () => {
+// Jack, 2026-12-09: the light sliding back when the mouse left was jarring; it stays put instead
+test('the light follows the pointer and stays where it was left', () => {
   const js = modules().join('\n');
   assert.match(js, /if \(!reduce\) addEventListener\('mousemove'[^\n]*aim\./, 'the light does not follow the mouse');
-  assert.match(js, /mouseleave'[^\n]*REST/, 'the light does not return when the mouse leaves');
+  assert.ok(!/mouseleave'[^\n]*(REST|aim\.)/.test(js), 'the light moves when the mouse leaves');
+  assert.match(js, /const tx = aimed \? aim\.x : REST\.x/, 'once the mouse has been over the hero, the light does not stay at its last spot');
 });
 
 test('several balls; a ball behind the text fades out', () => {

@@ -518,10 +518,10 @@ function resize() {
 // The light: follows the mouse over the hero; otherwise it drifts slowly round the landscape.
 const REST = { x: -4, y: -4 };
 const light = { ...REST }, aim = { ...REST };
-let following = false;
+let following = false, aimed = false; // aimed: the mouse has been over the hero at least once
 function restAt(t) { const a = -2.4 + (reduce ? 0 : t * .00015); REST.x = 4.5 * Math.cos(a); REST.y = 4.5 * Math.sin(a); }
-if (!reduce) addEventListener('mousemove', e => { const r = hero.getBoundingClientRect(); following = e.clientY >= r.top && e.clientY <= r.bottom; if (following) [aim.x, aim.y] = toLand(e); });
-hero.addEventListener('mouseleave', () => { following = false; aim.x = REST.x; aim.y = REST.y; });
+if (!reduce) addEventListener('mousemove', e => { const r = hero.getBoundingClientRect(); following = e.clientY >= r.top && e.clientY <= r.bottom; if (following) { [aim.x, aim.y] = toLand(e); aimed = true; } });
+hero.addEventListener('mouseleave', () => { following = false; }); // the light stays where the mouse left it
 
 // Balls: momentum gradient descent. A demo ball runs on its own; clicks drop up to six more.
 const LR = .06, BETA = .86, MAX_STEPS = 260, MAX_BALLS = 6, STEP_MS = 70;
@@ -613,7 +613,7 @@ function tick(now) {
   }
   if (now - lastDraw > 33) { // up to 30 frames a second
     restAt(now - t0);
-    const tx = following ? aim.x : REST.x, ty = following ? aim.y : REST.y;
+    const tx = aimed ? aim.x : REST.x, ty = aimed ? aim.y : REST.y; // drifts until the mouse first comes over the hero
     light.x += (tx - light.x) * .12; light.y += (ty - light.y) * .12;
     draw(acc / STEP_MS); lastDraw = now;
     document.getElementById('clock').textContent = 'T+' + ((now - t0) / 1000).toFixed(1).padStart(6, '0');
