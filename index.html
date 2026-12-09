@@ -17,25 +17,27 @@
     /* "Dusk": 1980s-90s Japanese airbrush sky. Navy down the hero, an orange horizon on the hero's bottom line, then night.
        The sky stays deep just above the horizon so the grey labels there keep 4.5:1 contrast. */
     --horizon: 100vh; /* the hero's bottom edge in page pixels; the UI script measures it, this is the no-JavaScript fallback */
-    --sky: linear-gradient(180deg, #0a1238 0, #121f62 calc(var(--horizon) - 200px), #16236c calc(var(--horizon) - 24px), #c25a34 calc(var(--horizon) + 50px), #7a2a1c calc(var(--horizon) + 130px), #2a120f calc(var(--horizon) + 240px), #121211 calc(var(--horizon) + 560px));
-    --paper: #121211;
-    --paper-2: #1E1D1B;
-    --ink: #ECE6D8;
-    --ink-2: #9A958A;
-    --rule: #ECE6D8;
-    --red: #F0533D;
-    --scrim: rgba(0,0,0,.55);
+    --sky: linear-gradient(180deg, #0a1238 0, #121f62 calc(var(--horizon) - 200px), #16236c calc(var(--horizon) - 24px), #c25a34 calc(var(--horizon) + 50px), #7a2a1c calc(var(--horizon) + 130px), #24111c calc(var(--horizon) + 240px), #0f0d17 calc(var(--horizon) + 560px));
+    --glow: radial-gradient(ellipse 60vw 420px at 66% calc(var(--horizon) - 100px), rgba(255,138,91,.5), rgba(194,90,52,.2) 45%, transparent 72%); /* sunset glow, kept right of the notes labels; .5 strength and a centre 100px above the horizon keep "03 entries" at 4.5:1 */
+    --paper: #0F0D17;   /* violet night */
+    --paper-2: #1D1830;
+    --ink: #F4E8DC;     /* warm cream */
+    --ink-2: #B3A9C9;   /* lavender grey */
+    --rule: #F4E8DC;
+    --accent: #FF8A5B;  /* sunset orange */
+    --scrim: rgba(8,6,20,.6);
     --grain-blend: screen; --grain-opacity: .09; --grain-invert: 1;
   }
   [data-theme="light"] {
-    --sky: linear-gradient(180deg, #e3e9f8 0, #e8edf9 calc(var(--horizon) - 200px), #f0eaf1 calc(var(--horizon) - 24px), #f6c39e calc(var(--horizon) + 50px), #f4d8c2 calc(var(--horizon) + 150px), #f1ece1 calc(var(--horizon) + 420px));
-    --paper: #F1ECE1;
-    --paper-2: #E8E2D4;
-    --ink: #141413;
-    --ink-2: #6B675E;
-    --rule: #141413;
-    --red: #E8412C;
-    --scrim: rgba(20,20,19,.25);
+    --sky: linear-gradient(180deg, #e3e9f8 0, #e8edf9 calc(var(--horizon) - 200px), #f0eaf1 calc(var(--horizon) - 24px), #f6c39e calc(var(--horizon) + 50px), #f4d8c2 calc(var(--horizon) + 150px), #F5EEE8 calc(var(--horizon) + 420px));
+    --glow: radial-gradient(ellipse 60vw 420px at 66% calc(var(--horizon) - 100px), rgba(246,150,100,.5), rgba(246,195,158,.3) 45%, transparent 72%);
+    --paper: #F5EEE8;   /* peach cream */
+    --paper-2: #EBDFDA;
+    --ink: #1B1640;     /* deep indigo */
+    --ink-2: #554E6E;
+    --rule: #1B1640;
+    --accent: #B53C17;  /* burnt orange */
+    --scrim: rgba(27,22,64,.25);
     --grain-blend: multiply; --grain-opacity: .22; --grain-invert: 0;
   }
   :root {
@@ -44,7 +46,7 @@
     --pad: clamp(20px, 4vw, 56px);
   }
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { background: var(--sky), var(--paper); color: var(--ink); }
+  html { background: var(--glow), var(--sky), var(--paper); color: var(--ink); }
   body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
   body::after { /* film grain */
     content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: var(--grain-opacity); mix-blend-mode: var(--grain-blend); filter: invert(var(--grain-invert));
@@ -54,7 +56,7 @@
   .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
   .wrap { padding: 0 var(--pad); max-width: 1440px; margin: 0 auto; }
   .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
-  .row .red { color: var(--red); }
+  .row .red { color: var(--accent); }
   .kbd { color: var(--ink); font-family: var(--mono); font-size: 11px; border: 1px solid var(--ink); border-radius: 4px; padding: 2px 6px; background: transparent; cursor: pointer; }
 
   /* hero */
@@ -72,7 +74,7 @@
   .hero > .fig .cap { left: 56%; }
   .hero > .fig .fig-still { left: auto; width: 55%; }
   svg.fig-still, svg.diagram { color: var(--ink); }
-  .accent { fill: var(--red); }
+  .accent { fill: var(--accent); }
   .fig-still { position: absolute; inset: 0; width: 100%; height: 100%; }
   .fig.live .fig-still { display: none; }
   #land { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
@@ -90,9 +92,9 @@
   td.t { font-size: clamp(22px, 2.4vw, 34px); font-weight: 600; letter-spacing: -.02em; }
   tr.link { cursor: pointer; transition: background .2s; }
   tr.link:hover { background: var(--paper-2); }
-  tr.link:hover td.t, tr.link td.t a:focus-visible { color: var(--red); }
+  tr.link:hover td.t, tr.link td.t a:focus-visible { color: var(--accent); }
   td.t a { text-decoration: none; }
-  :focus-visible { outline: 2px solid var(--red); outline-offset: 3px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
   tr.empty td { color: var(--ink-2); }
 
   /* field note poster */
@@ -109,7 +111,7 @@
   .stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; border-top: 1px solid var(--rule); margin-top: 24px; }
   .stats > div { padding-top: 16px; }
   .big { font-size: clamp(72px, 9vw, 144px); font-weight: 800; letter-spacing: -.06em; line-height: .9; margin-top: 8px; }
-  .big.red { color: var(--red); }
+  .big.red { color: var(--accent); }
   .stats > div { container-type: inline-size; } /* lets a number size itself to its own column */
   .big.long { font-size: 72px; font-size: clamp(36px, 28cqi, 104px); } /* "7900+" is about 3.1em wide */
   .spec { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
@@ -120,7 +122,7 @@
   footer { padding: 64px 0 40px; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 24px; }
   footer .huge { font-size: clamp(40px, 5vw, 80px); font-weight: 800; letter-spacing: -.045em; line-height: .9; }
   .pill { display: inline-flex; align-items: center; gap: 10px; background: var(--ink); color: var(--paper); text-decoration: none; border-radius: 999px; padding: 14px 22px; font-weight: 600; margin-top: 24px; }
-  .pill:hover { background: var(--red); }
+  .pill:hover { background: var(--accent); }
 
   /* command menu */
   .cmdk-back { position: fixed; inset: 0; background: var(--scrim); display: none; z-index: 60; align-items: flex-start; justify-content: center; padding-top: 18vh; }
@@ -474,7 +476,7 @@ const off = document.createElement('canvas'), offCtx = off.getContext('2d');
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 const rgb = hex => hex.match(/\w\w/g).map(h => parseInt(h, 16));
 let ink, red, inkRGB;
-function colours() { ink = cssVar('--ink'); red = cssVar('--red'); inkRGB = rgb(ink); }
+function colours() { ink = cssVar('--ink'); red = cssVar('--accent'); inkRGB = rgb(ink); }
 colours();
 
 // Layout, worked out on resize: canvas size, cells, where the landscape sits, and where dots may show.

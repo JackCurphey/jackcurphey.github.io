@@ -305,7 +305,7 @@ test('the page background is the Dusk gradient, with its horizon on the hero lin
   const html = page();
   assert.match(html, /\[data-theme="dark"\] \{[^}]*--sky: linear-gradient\(180deg,[^;]*var\(--horizon/, 'dark mode has no Dusk sky tied to the horizon');
   assert.match(html, /\[data-theme="light"\] \{[^}]*--sky: linear-gradient\(180deg,[^;]*var\(--horizon/, 'light mode has no Dusk sky tied to the horizon');
-  assert.match(html, /html \{ background: var\(--sky\), var\(--paper\);/, 'the page does not paint the sky');
+  assert.match(html, /html \{ background: var\(--glow\), var\(--sky\), var\(--paper\);/, 'the page does not paint the sky');
   assert.match(html, /--horizon: 100vh;/, 'without JavaScript the horizon has no fallback');
   assert.match(modules().join('\n'), /setProperty\('--horizon', [^)]*hero[^)]*getBoundingClientRect\(\)\.bottom/, 'the horizon is not measured from the hero');
 });
@@ -316,4 +316,23 @@ test('the dots fade out towards the left and right edges', () => {
   const visBody = (js.match(/function visible\([^)]*\)\s*\{([\s\S]*?)\n\}/) || [, ''])[1];
   assert.match(visBody, /Math\.min\(px, W \/ dpr - px\) \/ sideFade/, 'the dots do not fade at both sides');
   assert.match(js, /sideFade = Math\.min\(\d+, W \/ dpr \* [\d.]+\)/, 'the side fade has no width');
+});
+
+// --- Jack, 2026-12-09: more orange at the bottom of the first screen ---
+test('a sunset glow rises from the horizon, away from the notes labels', () => {
+  const html = page();
+  assert.match(html, /\[data-theme="dark"\] \{[^}]*--glow: radial-gradient\([^;]*at (\d+)% (?:calc\()?var\(--horizon\)/, 'dark mode has no glow on the horizon');
+  assert.match(html, /\[data-theme="light"\] \{[^}]*--glow: radial-gradient\([^;]*at (\d+)% (?:calc\()?var\(--horizon\)/, 'light mode has no glow on the horizon');
+  const x = +(html.match(/--glow: radial-gradient\([^;]*at (\d+)% (?:calc\()?var\(--horizon\)/) || [, 0])[1];
+  assert.ok(x >= 55, 'the glow is centred too far left, behind the notes labels');
+});
+
+// --- Jack, 2026-12-09: every colour on the page follows the Dusk palette (purple, orange, near-black) ---
+test('the page colours follow the Dusk palette', () => {
+  const html = page();
+  const old = ['#121211', '#1E1D1B', '#ECE6D8', '#9A958A', '#F0533D', '#F1ECE1', '#E8E2D4', '#141413', '#6B675E', '#E8412C', '#f1ece1', '#121211'];
+  const left = old.filter(c => html.includes(c));
+  assert.deepEqual(left, [], 'old neutral colours are still on the page: ' + left.join(', '));
+  assert.ok(!/--red\b/.test(html), 'the accent is still called red');
+  assert.match(html, /\[data-theme="dark"\] \{[^}]*--accent: #F[0-9A-F]{5};/i, 'dark mode has no sunset accent');
 });
