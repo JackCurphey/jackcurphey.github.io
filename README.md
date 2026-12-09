@@ -22,7 +22,8 @@ TWEET_INBOX=~/tweet-inbox node --test tests/counts.test.mjs
 ```
 
 - `site.test.mjs` checks four things: that no placeholder text is left, that every
-  link works, that the page reads without JavaScript, and that three.js is pinned.
+  link works, that the page reads without JavaScript, and that Fig. 1 is the dithered
+  landscape, with no three.js.
   It stays red while a placeholder box is on the page, and that's deliberate.
 - `counts.test.mjs` runs the Agent Inbox tests (still in the `~/tweet-inbox` folder) and checks that the numbers on the
   page match them. It fails if `TWEET_INBOX` isn't set.

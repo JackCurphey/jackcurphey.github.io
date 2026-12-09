@@ -52,8 +52,12 @@ test('links', () => {
   for (const [, target] of html.matchAll(/data-go="(#[^"]+)"/g)) assert.match(html, new RegExp(`id="${target.slice(1)}"`), `data-go to missing id: ${target}`);
 });
 
-test('three pinned', () => {
-  assert.match(page(), /"three":\s*"https:\/\/cdn\.jsdelivr\.net\/npm\/three@0\.160\.0\//);
+// --- Jack, 2026-12-09: Fig. 1 is a dithered landscape on a plain canvas; three.js is gone ---
+test('no three.js: the hero draws on a plain canvas', () => {
+  const html = page();
+  assert.ok(!/type="importmap"/.test(html), 'the three.js import map is still there');
+  assert.ok(!/from 'three'|three\.module|cdn\.jsdelivr\.net\/npm\/three/.test(html), 'three.js is still loaded');
+  assert.match(modules().join('\n'), /getContext\('2d'\)/, 'the figure does not draw on a 2D canvas');
 });
 
 test('reduce motion', () => {
@@ -170,10 +174,59 @@ test('dark by default, light on request', () => {
 // --- click the landscape to drop the ball there (one at a time) ---
 test('click to drop a ball', () => {
   const js = modules().join('\n');
-  assert.match(js, /new THREE\.Raycaster\(/, 'clicks are not mapped onto the surface');
+  assert.match(js, /function toLand\(/, 'clicks are not mapped onto the landscape');
   assert.match(js, /function dropAt\(/, 'no function to start a run where clicked');
-  assert.match(js, /moved\s*[<>]=?\s*\d/, 'a drag would also count as a click');
-  assert.match(page(), /click to drop/i, 'the caption does not say you can click');
+  assert.match(page(), /aria-label="[^"]*Click the dots to drop/, 'screen readers are not told the dots can be clicked');
+});
+
+// Jack, 2026-12-09: no "move to light / click to drop" caption under the figure
+test('no how-to caption under the figure; the clock stays bottom right', () => {
+  assert.ok(!/id="how"|to drop<\/span>|Tap to drop|Move to light/.test(page()), 'the how-to caption is still on the page');
+  assert.match(page(), /#clock \{ margin-left: auto; \}/, 'the clock is not held at the right');
+});
+
+test('Fig. 1 is drawn as ordered dither', () => {
+  const js = modules().join('\n');
+  assert.match(js, /\[0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5\]/, 'no 4x4 ordered-dither matrix');
+  assert.match(js, /putImageData\(/, 'dots are not drawn in one pass');
+});
+
+// Jack, 2026-12-09: the light sliding back when the mouse left was jarring; it stays put instead
+test('the light follows the pointer and stays where it was left', () => {
+  const js = modules().join('\n');
+  assert.match(js, /if \(!reduce\) addEventListener\('mousemove'[^\n]*aim\./, 'the light does not follow the mouse');
+  assert.ok(!/mouseleave'[^\n]*(REST|aim\.)/.test(js), 'the light moves when the mouse leaves');
+  assert.match(js, /const tx = aimed \? aim\.x : REST\.x/, 'once the mouse has been over the hero, the light does not stay at its last spot');
+});
+
+test('several balls; a ball behind the text fades out', () => {
+  const js = modules().join('\n');
+  assert.match(js, /MAX_BALLS = 6/, 'no cap on how many balls can roll at once');
+  assert.match(js, /function dropAt\([^)]*\)\s*\{[^}]*visible\(/, 'a ball can be dropped behind the text');
+  const drawBody = (js.match(/function draw\([^)]*\)\s*\{([\s\S]*?)\n\}/) || [, ''])[1];
+  assert.match(drawBody, /globalAlpha = [^;\n]*visible\(/, 'a ball behind the text is drawn over it');
+  assert.match(drawBody, /if \(visible\([^)]*\) < [\d.]+\) continue/, 'trail squares are drawn behind the text');
+});
+
+// --- Jack, 2026-12-09: dots across the whole hero; denser dots mean lower ground ---
+test('dots span the whole hero, clear only round the text', () => {
+  const js = modules().join('\n');
+  const visBody = (js.match(/function visible\([^)]*\)\s*\{([\s\S]*?)\n\}/) || [, ''])[1];
+  assert.ok(visBody, 'no visible() function');
+  assert.ok(!/edge/.test(visBody), 'dots are still cut off left of the text');
+  assert.match(visBody, /rects/, 'dots are not cleared round each piece of text');
+  assert.match(js, /function textRects\(/, 'the text is not measured line by line');
+});
+
+test('denser dots mean lower ground', () => {
+  const js = modules().join('\n');
+  assert.match(js, /const depth = 1 - Math\.min\(1, Z\[k\] \/ Z_RANGE\)/, 'dot density does not follow depth');
+  assert.match(js, /let b = [^;]*\.\d+ \* depth/, 'depth is not part of the brightness');
+});
+
+test('drawing stops while the hero is off screen', () => {
+  const fig = modules().find(m => m.includes('function loss('));
+  assert.match(fig, /IntersectionObserver/, 'the figure keeps drawing when nobody can see it');
 });
 
 // --- Jack: rename Tweet Inbox to Agent Inbox on the page, so it makes sense at a glance ---
@@ -191,7 +244,7 @@ test('hero: name layered over a full-width figure', () => {
   assert.match(c, /\.hero\s*>\s*\.fig\s*\{[^}]*position:\s*absolute[^}]*inset:\s*0/, 'the figure does not fill the whole hero');
   assert.match(c, /\.hero-text\s*\{[^}]*z-index:\s*1/, 'the name is not layered above the figure');
   assert.match(c, /@media \(max-width: 860px\)\s*\{[^}]*\.hero\s*>\s*\.fig\s*\{[^}]*position:\s*relative/, 'phones do not fall back to stacking');
-  assert.match(js, /setViewOffset\(/, 'the landscape is not moved out from under the text');
+  assert.match(js, /function textRects\(/, 'the landscape is not kept clear of the text');
   assert.match(page(), /class="fig-still"[^>]*preserveAspectRatio="xMaxYMid meet"/, 'the still drawing sits under the text');
 });
 
@@ -210,18 +263,10 @@ test('clicks pass through the hero text to the figure', () => {
   assert.match(c, /@media \(max-width: 860px\)\s*\{[^@]*\.hero-text\s*\{[^}]*pointer-events:\s*auto/, 'phones lose text selection for no reason');
 });
 
-// --- Jack: the base plate's tick marks were on two sides only ---
-test('base plate has tick marks on all four sides', () => {
-  const js = modules().join('\n');
-  for (const [side, re] of [['front', /Vector3\(t, -SPAN - l, zb\)/], ['back', /Vector3\(t, SPAN \+ l, zb\)/], ['left', /Vector3\(-SPAN - l, t, zb\)/], ['right', /Vector3\(SPAN \+ l, t, zb\)/]])
-    assert.match(js, re, `no tick marks on the ${side} side`);
-});
-
 // --- Jack: the figure got cut off at some angles; fit it for every angle, every screen ---
-test('figure is fitted to the free space at every angle', () => {
+test('figure is fitted to the free space', () => {
   const js = modules().join('\n');
-  assert.match(js, /function fitView\(/, 'no fitting step: the camera distance is a fixed guess');
-  assert.ok(!/camera\.position\.z = 15\.5|camera\.position\.z = w \/ h < 1/.test(js), 'hard-coded camera distances are still there');
+  assert.match(js, /function fitView\(/, 'no fitting step: the landscape is not placed in the free space');
   assert.match(js, /fonts\??\.ready[^;]*resize/, 'the fit is not redone once the headline font has loaded');
 });
 
@@ -253,4 +298,22 @@ test('long counters scale with their own column, with a gap between columns', ()
   assert.match(c, /\.stats > div\s*\{[^}]*container-type:\s*inline-size/, 'counter columns are not measured');
   assert.match(c, /\.big\.long\s*\{[^}]*font-size:\s*clamp\([^)]*cqi/, 'long numbers are sized by screen width, not by their column');
   assert.match(c, /\.stats\s*\{[^}]*column-gap/, 'no gap between the two numbers');
+});
+
+// --- Jack, 2026-12-09: "Dusk" airbrush background instead of a flat page ---
+test('the page background is the Dusk gradient, with its horizon on the hero line', () => {
+  const html = page();
+  assert.match(html, /\[data-theme="dark"\] \{[^}]*--sky: linear-gradient\(180deg,[^;]*var\(--horizon/, 'dark mode has no Dusk sky tied to the horizon');
+  assert.match(html, /\[data-theme="light"\] \{[^}]*--sky: linear-gradient\(180deg,[^;]*var\(--horizon/, 'light mode has no Dusk sky tied to the horizon');
+  assert.match(html, /html \{ background: var\(--sky\), var\(--paper\);/, 'the page does not paint the sky');
+  assert.match(html, /--horizon: 100vh;/, 'without JavaScript the horizon has no fallback');
+  assert.match(modules().join('\n'), /setProperty\('--horizon', [^)]*hero[^)]*getBoundingClientRect\(\)\.bottom/, 'the horizon is not measured from the hero');
+});
+
+// --- Jack, 2026-12-09: the dot field fades out at its left and right edges instead of stopping in a hard line ---
+test('the dots fade out towards the left and right edges', () => {
+  const js = modules().join('\n');
+  const visBody = (js.match(/function visible\([^)]*\)\s*\{([\s\S]*?)\n\}/) || [, ''])[1];
+  assert.match(visBody, /Math\.min\(px, W \/ dpr - px\) \/ sideFade/, 'the dots do not fade at both sides');
+  assert.match(js, /sideFade = Math\.min\(\d+, W \/ dpr \* [\d.]+\)/, 'the side fade has no width');
 });
