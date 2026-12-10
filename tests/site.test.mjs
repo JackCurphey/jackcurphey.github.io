@@ -229,12 +229,12 @@ test('the page colours follow the Dusk palette', () => {
 });
 
 // --- Jack, 2026-12-09: the hero is mockup B, the name and bio denoised out of noise that fills the screen ---
-const diffusion = () => modules().find(m => m.includes('function sigmaAt(')) || '';
+const diffusion = () => modules().find(m => m.includes('function sigmaFor(') || m.includes('function sigmaAt(')) || '';
 
-test('the landscape figure is gone', () => {
+test('the dithered landscape figure is gone', () => {
   const html = page();
   assert.ok(!/id="land"|id="still-landscape"|class="fig\b/.test(html), 'the landscape figure is still in the page');
-  assert.ok(!/function loss\(|MAX_BALLS|BAYER/.test(modules().join('\n')), 'landscape code is still in the page');
+  assert.ok(!/MAX_BALLS|BAYER/.test(modules().join('\n')), 'dithered landscape code is still in the page');
   assert.ok(!/id="how"|Move to light|to drop/.test(page()), 'an old how-to caption is still on the page');
 });
 
@@ -246,8 +246,8 @@ test('the name and the bio are drawn as particles that settle out of noise', () 
   assert.match(js, /querySelector\('\.lede'\)/, 'the bio line is not sampled');
   assert.match(js, /createRange\(\)/, 'words are not measured where the page put them');
   assert.match(js, /fillText\(/, 'the letters are not drawn into a mask');
-  assert.match(js, /'t = ' \+/, 'no timestep readout');
-  assert.match(page(), /Reverse diffusion/, 'the caption does not name the figure');
+  assert.match(js, /'Step ' \+[^;]*' \/ loss ' \+/, 'no step and loss readout');
+  assert.match(page(), /<span>Gradient descent<\/span>/, 'the caption does not name the figure');
 });
 
 test('the noise spans the whole screen, not the centred column', () => {
@@ -268,10 +268,45 @@ test('the real text stays readable without JavaScript and with reduced motion', 
   assert.ok(!/<h1 class="reveal"|class="lede reveal"/.test(html), 'the name or bio still slides in, which would misplace the particles');
 });
 
-test('the pointer stirs noise back in, and it settles again', () => {
+// --- Jack, 2026-12-10: bring back the gradient descent graph; its loss sets how spread out the name's dots are ---
+const descentFns = () => {
+  const js = diffusion(), grab = name => (js.match(new RegExp('function ' + name + '\\([^)]*\\) \\{[\\s\\S]*?\\n\\}')) || [''])[0];
+  return { js, loss: grab('loss'), gradient: grab('gradient'), sigmaFor: grab('sigmaFor') };
+};
+test('the pointer no longer stirs the name; the descent replaces it', () => {
   const js = diffusion();
-  assert.match(js, /(^|[\s;(])addEventListener\('pointermove'/m, 'the pointer is not read from the window');
-  assert.match(js, /decay = Math\.exp\(-dt \/ \d+\)[\s\S]*p\.s \*= decay/, 'stirred noise does not settle over time');
+  assert.ok(!/(^|[\s;])addEventListener\('pointermove'/m.test(js), 'the window still stirs the name on pointer move');
+  assert.ok(!/p\.s \*= decay|STIR/.test(js), 'stirring code is still there');
+});
+test('Fig. 1 is gradient descent on a loss surface, on a plain canvas in the hero', () => {
+  const { js, loss, gradient } = descentFns(), hero = page().match(/<section class="hero">[\s\S]*?<\/section>/)[0];
+  assert.match(hero, /<canvas id="descent" aria-label="[^"]+"/, 'no labelled descent canvas in the hero');
+  assert.ok(loss && gradient, 'no loss surface or gradient');
+  assert.match(js, /BETA \* run\.vx - LR \* gx/, 'the ball does not move by momentum gradient descent');
+  assert.match(js, /setLineDash/, 'no dashed trail');
+});
+test('the noise level follows the loss: spread when high, a little fuzzy in the shallow valley, exact at zero', () => {
+  const { loss, sigmaFor } = descentFns();
+  assert.ok(sigmaFor, 'no sigmaFor(loss) mapping');
+  const f = new Function(loss + '\n' + sigmaFor + '\nreturn { loss, sigmaFor };')();
+  let min = Infinity; for (let i = 0; i <= 300; i++) for (let j = 0; j <= 300; j++) min = Math.min(min, f.loss(-3 + i / 50, -3 + j / 50));
+  assert.equal(f.sigmaFor(0), 0, 'zero loss does not give an exact name');
+  assert.ok(f.sigmaFor(.9) >= .45, 'a fresh start does not spread the name');
+  assert.equal(f.sigmaFor(5), 1, 'noise is not capped at 1');
+  const shallow = f.sigmaFor(f.loss(-1.24, 1.0) - min);
+  assert.ok(shallow > .04 && shallow < .25, `the shallow valley should leave the name a little fuzzy (sigma ${shallow.toFixed(3)})`);
+  assert.match(diffusion(), /sigmaFor\(loss\(run\.x, run\.y\) - lossMin\)/, 'the name does not follow the ball\'s loss');
+});
+test('click to drop the ball, drag to turn; the first run ends in the deepest valley; nothing restarts on its own', () => {
+  const { js } = descentFns();
+  assert.match(js, /descent\.addEventListener\('pointerup'[\s\S]*dropAt\(/, 'a click does not drop the ball');
+  assert.match(js, /descent\.addEventListener\('pointermove'/, 'dragging does not turn the surface');
+  assert.match(js, /function firstStart\(/, 'the first run is not chosen to reach the deepest valley');
+  assert.ok(!/hold|newRun\(\)\s*;?\s*\}?\s*$/m.test(js.match(/function frame[\s\S]*?\n\}/)?.[0] || ''), 'a settled ball restarts on its own');
+});
+test('reduced motion: the figure shows the finished descent and the name stays plain text', () => {
+  const { js } = descentFns();
+  assert.match(js, /if \(reduce\) while \(!run\.done\) step\(\)/, 'reduced motion still animates the descent');
 });
 
 test('drawing stops while the hero is off screen or nothing moves', () => {
