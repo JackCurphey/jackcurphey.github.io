@@ -15,10 +15,10 @@
 <style>
   :root, [data-theme="dark"] {
     /* "Dusk": 1980s-90s Japanese airbrush sky. Navy at the top, warming slowly through violet, plum and rust down the hero
-       to an orange horizon on the hero's bottom line, then night. The warm tones stay dark enough above the horizon for
+       to its warmest just below the hero's bottom line, then slowly into night. No step changes brightness quickly. The warm tones stay dark enough above the horizon for
        the grey labels there to keep 4.5:1 contrast. */
     --horizon: 100vh; /* the hero's bottom edge in page pixels; the UI script measures it, this is the no-JavaScript fallback */
-    --sky: linear-gradient(180deg, #0a1238 0, #121f62 calc(var(--horizon) - 700px), #2a1f66 calc(var(--horizon) - 480px), #561f4a calc(var(--horizon) - 320px), #5e2236 calc(var(--horizon) - 180px), #6c2c1a calc(var(--horizon) - 24px), #c25a34 calc(var(--horizon) + 50px), #7a2a1c calc(var(--horizon) + 130px), #24111c calc(var(--horizon) + 240px), #0f0d17 calc(var(--horizon) + 560px));
+    --sky: linear-gradient(180deg, #0a1238 0, #121f62 calc(var(--horizon) - 700px), #2a1f66 calc(var(--horizon) - 480px), #561f4a calc(var(--horizon) - 320px), #5e2236 calc(var(--horizon) - 180px), #6c2c1a calc(var(--horizon) - 24px), #9a4428 calc(var(--horizon) + 140px), #3a1820 calc(var(--horizon) + 420px), #1c111a calc(var(--horizon) + 800px), #0f0d17 calc(var(--horizon) + 1200px));
     --paper: #0F0D17;   /* violet night */
     --paper-2: #1D1830;
     --ink: #F4E8DC;     /* warm cream */
@@ -29,7 +29,7 @@
     --grain-blend: screen; --grain-opacity: .09; --grain-invert: 1;
   }
   [data-theme="light"] {
-    --sky: linear-gradient(180deg, #e3e9f8 0, #e8edf9 calc(var(--horizon) - 700px), #ece9f4 calc(var(--horizon) - 480px), #f2e6ea calc(var(--horizon) - 300px), #f5dccf calc(var(--horizon) - 140px), #f6cdb4 calc(var(--horizon) - 24px), #f6c39e calc(var(--horizon) + 50px), #f4d8c2 calc(var(--horizon) + 150px), #F5EEE8 calc(var(--horizon) + 420px));
+    --sky: linear-gradient(180deg, #e3e9f8 0, #e8edf9 calc(var(--horizon) - 700px), #ece9f4 calc(var(--horizon) - 480px), #f2e4e6 calc(var(--horizon) - 300px), #f5d6c6 calc(var(--horizon) - 120px), #f6c8aa calc(var(--horizon) + 60px), #f5d2bc calc(var(--horizon) + 300px), #f5e0d2 calc(var(--horizon) + 600px), #F5EEE8 calc(var(--horizon) + 1000px));
     --paper: #F5EEE8;   /* peach cream */
     --paper-2: #EBDFDA;
     --ink: #1B1640;     /* deep indigo */
@@ -70,9 +70,10 @@
   .hero-text a { pointer-events: auto; }
   /* Fig. 1: the name and bio, denoised. The canvas spans the window, from the top of the page to the hero's bottom line. */
   #noise { position: absolute; top: 0; left: 0; width: 100%; height: var(--horizon); pointer-events: none; display: block; }
-  .diffusing h1, .diffusing .lede { color: transparent; } /* only while the script draws them as particles */
+  .diffusing h1, .diffusing .lede { color: transparent; -webkit-user-select: none; user-select: none; cursor: default; } /* only while the script draws them as particles: the dots are the text, so the hidden copy can't be highlighted. Screen readers still read it */
   .hero .cap { position: absolute; left: 56%; right: 20px; display: flex; justify-content: space-between; z-index: 1; pointer-events: none; }
   .hero .cap.top { top: 18px; } .hero .cap.bot { bottom: 18px; }
+  #descent { position: absolute; top: 0; left: 56%; width: 44%; height: 100%; display: block; touch-action: pan-y; cursor: grab; } /* Fig. 1: beside the name; vertical swipes still scroll on touch screens */
   #tstep { margin-left: auto; }
 
   /* index */
@@ -135,7 +136,8 @@
 
   @media (max-width: 860px) {
     .hero-text { width: auto; justify-content: flex-start; padding-top: 72px; } /* the hero fills the first screen; the labels stay under the bio, clear of the bright orange at the bottom */
-    .hero .cap { left: 0; right: 0; } .hero .cap.bot { display: none; }
+    .hero .cap { left: 0; right: 0; }
+    #descent { left: 0; width: 100%; top: auto; bottom: 0; height: 46%; } /* phones: in the sky under the labels */
     .note-grid { grid-template-columns: 1fr; }
     .note-grid > div + div { border-left: 0; border-top: 1px solid var(--rule); }
     footer { grid-template-columns: 1fr; }
@@ -164,8 +166,9 @@
         <dd>03</dd><dd>Building</dd><dd><a href="https://github.com/JackCurphey">GitHub ↗</a></dd>
       </dl>
     </div>
-    <div class="cap top mono"><span>Fig. 1</span><span>Reverse diffusion</span></div>
-    <div class="cap bot mono hide-sm"><span id="tstep">t = 0000</span></div>
+    <canvas id="descent" aria-label="A ball rolling down a loss surface by gradient descent. The lower its loss, the sharper the name. Clicking the surface drops the ball there; dragging turns it."></canvas>
+    <div class="cap top mono"><span>Fig. 1</span><span>Gradient descent</span></div>
+    <div class="cap bot mono"><span id="tstep">Step 000 / loss —</span></div>
   </section>
 
   <div class="section-head">
@@ -434,25 +437,136 @@ document.getElementById('kbtn').onclick = openMenu;
 <script type="module">
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-/* ---------- Fig. 1: the name and bio, denoised ----------
-   The heading and bio stay real text. This script measures each word where the page put it, draws it in the same
-   font into a hidden mask and samples the mask into particles. Each particle starts at a noise point anywhere on the
-   screen and moves to its letter as the noise level (sigma) falls from 1 to 0, like an image model's reverse
-   diffusion. Moving the pointer over the text stirs some noise back in; it settles again. */
-const canvas = document.getElementById('noise'), hero = document.querySelector('.hero');
-const ctx = canvas.getContext('2d'), readout = document.getElementById('tstep');
-if (ctx && !reduce) start();
-
-function start() {
+/* ---------- Fig. 1: gradient descent sets how noisy the name is ----------
+   A ball rolls down a made-up loss surface by momentum gradient descent, drawn as a wireframe on a plain canvas.
+   Its loss sets the noise level (sigma) of the name and bio. The heading and bio stay real text: this script measures
+   each word where the page put it, draws it into a hidden mask and samples it into particles. A particle sits between
+   its letter and a noise point anywhere on the screen: high loss spreads the dots out, zero loss puts every dot on its
+   letter, like an image model's reverse diffusion. Clicking the surface drops the ball there; dragging sideways turns it. */
+const canvas = document.getElementById('noise'), hero = document.querySelector('.hero'), descent = document.getElementById('descent');
+const ctx = canvas.getContext('2d'), dctx = descent.getContext('2d'), readout = document.getElementById('tstep');
 const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
 let ink, accent;
 function colours() { ink = cssVar('--ink'); accent = cssVar('--accent'); }
 colours();
-function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
 
-const DUR = 2600, STIR = 70, JITTER = 40; // ms to settle; pointer reach and how far a stirred particle wanders (CSS px)
-let W = 0, H = 0, dpr = 1, P = [], t0 = 0, built = false;
-function sigmaAt(now) { return Math.pow(1 - Math.min(1, (now - t0) / DUR), 2.2); } // noise schedule: 1 at the start, 0 when settled
+// A made-up loss surface with a deep valley, a shallower one, a hill and some ripples (Fig. 1 of 7 Dec)
+function loss(x, y) {
+  return .07 * (x * x + y * y)
+    - 1.25 * Math.exp(-((x - 1.25) ** 2 + (y + .85) ** 2) / .9)
+    - .95 * Math.exp(-((x + 1.35) ** 2 + (y - 1.05) ** 2) / .7)
+    + .7 * Math.exp(-((x + .2) ** 2 + (y + .1) ** 2) / .6)
+    + .06 * Math.sin(2.3 * x) * Math.cos(2.1 * y);
+}
+function gradient(x, y) {
+  const h = 1e-4; return [(loss(x + h, y) - loss(x - h, y)) / (2 * h), (loss(x, y + h) - loss(x, y - h)) / (2 * h)];
+}
+// The name's noise level for a loss: 0 (every dot on its letter) at zero loss, 1 (spread over the screen) from 1.4 up
+function sigmaFor(l) {
+  return Math.min(1, Math.pow(Math.max(0, l) / 1.4, 1.6));
+}
+
+const SPAN = 3, Z = .9, ZB = -1.25, MAX = 260, LR = .06, BETA = .86, STEP_MS = 35, TILT = 1.0, CAM = 16, G = 60;
+const HZ = []; let lossMin = Infinity, zTop = ZB; // surface heights on a 61 x 61 grid
+let mx = 0, my = 0;
+for (let i = 0; i <= G; i++) { HZ.push([]); for (let j = 0; j <= G; j++) { const l = loss(-SPAN + i * .1, -SPAN + j * .1); HZ[i].push(l * Z); if (l < lossMin) { lossMin = l; mx = -SPAN + i * .1; my = -SPAN + j * .1; } zTop = Math.max(zTop, l * Z); } }
+for (let k = 0; k < 400; k++) { const [gx, gy] = gradient(mx, my); mx -= .05 * gx; my -= .05 * gy; } // the grid only gets near the lowest point: slide to it, so the readout ends at 0.000
+lossMin = Math.min(lossMin, loss(mx, my));
+
+// the descent: momentum gradient descent from where the ball was dropped
+let run;
+function newRun(x, y) { run = { x, y, vx: 0, vy: 0, n: 0, done: false, trail: [[x, y]] }; }
+function step() {
+  const [gx, gy] = gradient(run.x, run.y);
+  run.vx = BETA * run.vx - LR * gx; run.vy = BETA * run.vy - LR * gy;
+  run.x = Math.max(-SPAN, Math.min(SPAN, run.x + run.vx)); run.y = Math.max(-SPAN, Math.min(SPAN, run.y + run.vy));
+  run.n++; run.trail.push([run.x, run.y]);
+  if (run.n >= MAX - 1 || (Math.hypot(gx, gy) < 2e-3 && Math.hypot(run.vx, run.vy) < 1e-3)) run.done = true;
+}
+// The first ball starts high up (loss 0.9 or more) somewhere that rolls into the deepest valley, so the name ends exact
+function firstStart() {
+  for (let k = 0; k < 80; k++) {
+    const x = (Math.random() * 2 - 1) * 2.7, y = (Math.random() * 2 - 1) * 2.7;
+    if (loss(x, y) - lossMin < .9) continue;
+    newRun(x, y); while (!run.done) step();
+    if (loss(run.x, run.y) - lossMin < .01) return [x, y];
+  }
+  return [2.6, 2.4];
+}
+function dropAt(x, y) { newRun(x, y); if (reduce) while (!run.done) step(); wake(); }
+
+// a small perspective view: turn by yaw, tilt by TILT, then fit every angle of turn inside the canvas
+let yaw = .6, view = { s: 1, cx: 0, cy: 0 }, fw = 0, fh = 0, fdpr = 1;
+const ct = Math.cos(TILT), st = Math.sin(TILT);
+function project(x, y, z, a = yaw) {
+  const c = Math.cos(a), s = Math.sin(a), xr = x * c - y * s, yr = x * s + y * c;
+  const up = yr * ct + z * st, far = yr * st - z * ct, f = CAM / (CAM + far);
+  return [view.cx + view.s * xr * f, view.cy - view.s * up * f, far];
+}
+function fit() {
+  fdpr = Math.min(devicePixelRatio || 1, 2);
+  const r = descent.getBoundingClientRect(); fw = r.width; fh = r.height;
+  descent.width = Math.round(fw * fdpr); descent.height = Math.round(fh * fdpr);
+  view = { s: 1, cx: 0, cy: 0 };
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; const E = SPAN + .25;
+  for (let a = 0; a < 48; a++) for (const x of [-E, E]) for (const y of [-E, E]) for (const z of [ZB, zTop + .2]) {
+    const [px, py] = project(x, y, z, a / 48 * Math.PI * 2);
+    x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
+  }
+  const side = 16, cap = 48, s = Math.max(1, Math.min((fw - 2 * side) / (x1 - x0), (fh - 2 * cap) / (y1 - y0))); // clear of the captions
+  view = { s, cx: fw / 2 - s * (x0 + x1) / 2, cy: fh / 2 - s * (y0 + y1) / 2 };
+}
+function drawFigure() {
+  const c = dctx; c.setTransform(fdpr, 0, 0, fdpr, 0, 0); c.clearRect(0, 0, fw, fh);
+  c.strokeStyle = ink; c.lineWidth = 1;
+  for (let k = 0; k <= G; k += 2) for (const along of [0, 1]) { // wireframe: every other grid line each way, every tenth darker
+    c.globalAlpha = k % 10 ? .2 : .5; c.beginPath();
+    for (let s = 0; s <= G; s++) { const i = along ? k : s, j = along ? s : k, [px, py] = project(-SPAN + i * .1, -SPAN + j * .1, HZ[i][j]); s ? c.lineTo(px, py) : c.moveTo(px, py); }
+    c.stroke();
+  }
+  c.globalAlpha = .25; c.beginPath(); // the base plate, with tick marks like a plate in a manual
+  [[-SPAN, -SPAN], [SPAN, -SPAN], [SPAN, SPAN], [-SPAN, SPAN], [-SPAN, -SPAN]].forEach(([x, y], i) => { const [px, py] = project(x, y, ZB); i ? c.lineTo(px, py) : c.moveTo(px, py); });
+  for (let i = 0; i <= 12; i++) { const t = -SPAN + i / 2, l = i % 2 ? .1 : .22;
+    for (const [a, b] of [[[t, -SPAN], [t, -SPAN - l]], [[-SPAN, t], [-SPAN - l, t]], [[t, SPAN], [t, SPAN + l]], [[SPAN, t], [SPAN + l, t]]]) {
+      const p = project(a[0], a[1], ZB), q = project(b[0], b[1], ZB); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); } }
+  c.stroke();
+  c.globalAlpha = .9; c.setLineDash([3, 3]); c.beginPath(); // the path so far
+  run.trail.forEach(([x, y], i) => { const [px, py] = project(x, y, loss(x, y) * Z + .06); i ? c.lineTo(px, py) : c.moveTo(px, py); });
+  c.stroke(); c.setLineDash([]);
+  const z = loss(run.x, run.y) * Z, [bx, by] = project(run.x, run.y, z + .06), [dx, dy] = project(run.x, run.y, ZB);
+  c.globalAlpha = .3; c.beginPath(); c.moveTo(bx, by); c.lineTo(dx, dy); c.stroke();
+  c.globalAlpha = 1; c.fillStyle = accent; c.beginPath(); c.arc(bx, by, 5, 0, 7); c.fill();
+  readout.textContent = 'Step ' + String(run.n).padStart(3, '0') + ' / loss ' + Math.max(0, loss(run.x, run.y) - lossMin).toFixed(3);
+}
+
+// The surface point under the pointer: of the grid points within 14 px, the one nearest the viewer
+function surfaceAt(e) {
+  const r = descent.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = null;
+  for (let i = 0; i <= G; i++) for (let j = 0; j <= G; j++) {
+    const x = -SPAN + i * .1, y = -SPAN + j * .1, [px, py, far] = project(x, y, HZ[i][j]);
+    if (Math.hypot(px - mx, py - my) < 14 && (!best || far < best[2])) best = [x, y, far];
+  }
+  return best;
+}
+let drag = null, moved = 0;
+descent.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, e.clientX]; moved = 0; descent.setPointerCapture(e.pointerId); });
+descent.addEventListener('pointermove', e => {
+  if (drag) {
+    moved = Math.max(moved, Math.hypot(e.clientX - drag[0], e.clientY - drag[1]));
+    if (moved > 5) { descent.style.cursor = 'grabbing'; yaw += (e.clientX - drag[2]) * .006; drag[2] = e.clientX; wake(); }
+  } else if (e.pointerType === 'mouse') descent.style.cursor = surfaceAt(e) ? 'crosshair' : 'grab';
+});
+descent.addEventListener('pointerup', e => { if (drag && moved < 6) { const p = surfaceAt(e); if (p) dropAt(p[0], p[1]); } drag = null; descent.style.cursor = ''; });
+descent.addEventListener('pointercancel', () => { drag = null; });
+
+// The name and bio as particles (not with reduced motion: then they stay plain text)
+let names = null, g = 1;
+if (ctx && !reduce) start();
+
+function start() {
+function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
+const JITTER = 18; // how far a dot wanders from its letter at full noise, before the far spread (CSS px)
+let W = 0, H = 0, dpr = 1, P = [], built = false;
 
 // Every word of an element, as boxes in canvas pixels (CSS px)
 function words(el) {
@@ -481,49 +595,56 @@ function build() {
     for (const w of ws) mc.fillText(w.text, w.x - x0, w.y - y0 + mc.measureText(w.text).fontBoundingBoxAscent, w.w + 1);
     const d = mc.getImageData(0, 0, m.width, m.height).data;
     for (let y = 0; y < m.height; y += step) for (let x = 0; x < m.width; x += step) if (d[(y * m.width + x) * 4 + 3] > 110) {
-      const p = old[P.length]; // keep noise points across a resize, so the settling carries on smoothly
-      P.push({ tx: x0 + x / res, ty: y0 + y / res, size, fx: p ? p.fx : W / 2 + gauss() * W * .3, fy: p ? p.fy : H / 2 + gauss() * H * .3, jx: gauss(), jy: gauss(), s: 0 });
+      const p = old[P.length]; // keep noise points across a resize, so nothing jumps
+      P.push({ tx: x0 + x / res, ty: y0 + y / res, size, fx: p ? p.fx : W / 2 + gauss() * W * .3, fy: p ? p.fy : H / 2 + gauss() * H * .3,
+        jx: p ? p.jx : gauss(), jy: p ? p.jy : gauss(), k: p ? p.k : .03 + Math.random() * .2 });
     }
   }
-  if (!built) { built = true; t0 = performance.now(); document.documentElement.classList.add('diffusing'); }
+  if (!built) { built = true; document.documentElement.classList.add('diffusing'); }
   wake();
 }
-
-// The pointer stirs the particles near it; the stirring settles over about half a second
-addEventListener('pointermove', e => {
-  if (!built) return;
-  const c = canvas.getBoundingClientRect(), mx = e.clientX - c.left, my = e.clientY - c.top; let hit = false;
-  for (const p of P) { const d = Math.hypot(p.tx - mx, p.ty - my); if (d < STIR) { const k = 1 - d / STIR; if (k > p.s) { p.s = k; p.jx = gauss(); p.jy = gauss(); } hit = true; } }
-  if (hit) wake();
-});
-
-let onScreen = true, running = false, last = 0;
-function wake() { if (!running && onScreen) { running = true; last = performance.now(); requestAnimationFrame(frame); } }
-function frame(now) {
-  const dt = Math.min(250, now - last); last = now;
-  const g = sigmaAt(now), decay = Math.exp(-dt / 450);
+// Each dot: its letter, plus a small wander that grows with sigma, plus the far noise point weighted by sigma squared,
+// so a little loss blurs the name and a lot scatters it. A dot turns from accent (noisy) to ink (settled) below its own threshold.
+names = sigma => {
   ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  let moving = g > 0;
-  for (const pass of [0, 1]) { // noisy particles in the accent colour, settled ones in ink
+  const far = sigma * sigma, near = sigma * JITTER;
+  for (const pass of [0, 1]) {
     ctx.fillStyle = pass ? ink : accent; ctx.globalAlpha = pass ? 1 : .8;
     for (const p of P) {
-      const sig = Math.max(g, p.s), noisy = sig > .06; if (noisy !== !pass) continue;
-      const z = noisy ? 1.6 : p.size, x = p.tx + (p.fx - p.tx) * g + p.jx * p.s * JITTER, y = p.ty + (p.fy - p.ty) * g + p.jy * p.s * JITTER;
+      const noisy = sigma > p.k; if (noisy !== !pass) continue;
+      const z = noisy ? 1.6 : p.size, x = p.tx + (p.fx - p.tx) * far + p.jx * near, y = p.ty + (p.fy - p.ty) * far + p.jy * near;
       ctx.fillRect(x - z / 2, y - z / 2, z, z);
     }
   }
   ctx.globalAlpha = 1;
-  for (const p of P) { if (p.s > .01) { p.s *= decay; moving = true; } else p.s = 0; } // under .01 the wobble is below half a pixel
-  readout.textContent = 't = ' + String(Math.round(g * 1000)).padStart(4, '0');
-  if (!moving) { running = false; return; } // everything has settled: stop until the pointer stirs it again
-  if (onScreen) requestAnimationFrame(frame); else running = false;
-}
-new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) wake(); }).observe(hero);
-addEventListener('themechange', () => { colours(); running ? 0 : (running = true, last = performance.now(), requestAnimationFrame(frame)); });
+};
 document.fonts?.ready.then(() => build());
 addEventListener('resize', () => built && build());
 new ResizeObserver(() => built && build()).observe(hero);
 }
+
+// One loop draws both: the ball takes a step every 35 ms, and the name's noise eases toward the ball's loss
+let onScreen = true, running = false, last = 0, acc = 0;
+function draw() { drawFigure(); if (names) names(g); }
+function wake() { if (reduce) { draw(); return; } if (!running && onScreen) { running = true; last = performance.now(); acc = 0; requestAnimationFrame(frame); } }
+function frame(now) {
+  const dt = Math.min(250, now - last); last = now;
+  for (acc += dt; acc >= STEP_MS; acc -= STEP_MS) if (!run.done) step();
+  const target = sigmaFor(loss(run.x, run.y) - lossMin);
+  g += (target - g) * (1 - Math.exp(-dt / 220)); if (Math.abs(target - g) < .002) g = target;
+  draw();
+  const moving = !run.done || g !== target;
+  if (!moving) { running = false; return; } // the ball has settled and so has the name: stop until the next drop or turn
+  if (onScreen) requestAnimationFrame(frame); else running = false;
+}
+new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) wake(); }).observe(hero);
+addEventListener('themechange', () => { colours(); if (reduce) draw(); else { running = false; wake(); } });
+addEventListener('resize', () => { fit(); wake(); });
+new ResizeObserver(() => { fit(); if (reduce) draw(); else { running = false; wake(); } }).observe(descent);
+
+const [sx, sy] = firstStart(); newRun(sx, sy);
+if (reduce) while (!run.done) step();
+fit(); wake();
 </script>
 </body>
 </html>
