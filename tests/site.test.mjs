@@ -130,3 +130,19 @@ test('the drawing comes from the network: render gives one value per pixel, betw
   assert.ok(out.every(v => v >= 0 && v <= 1), 'ink values outside 0 to 1');
   assert.ok(new Set(Array.from(out, v => v.toFixed(3))).size > 5, 'an untrained network draws a flat field, so the starting noise is not coming from it');
 });
+
+test('the look: the top fades out, the whole page is grainy, and there is no twinkle', () => {
+  const css = draft().match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.doesNotMatch(css, /<ellipse/, 'the starburst is still in the ribbon drawing');
+  const ribbonLayer = css.match(/\.band::before \{[^}]*\}/g).join(' ');
+  assert.match(ribbonLayer, /mask-image: linear-gradient\([^)]*transparent/, 'the colour at the top should fade out before the top section ends');
+  assert.doesNotMatch(css, /^\.band \{[^}]*background: linear-gradient/m, 'the top section itself should sit on the page colour so there is no hard edge');
+  const grain = css.match(/body::after \{[^}]*\}/)?.[0] ?? '';
+  assert.match(grain, /position: absolute; inset: 0/, 'the grain should cover the whole page and scroll with it, not sit still on the screen');
+  assert.match(css, /^body \{[^}]*position: relative/m, 'the grain is sized to the whole page through the body');
+  assert.match(grain, /pointer-events: none/, 'the grain must not block clicks');
+  assert.match(grain, /z-index: -1/, 'the grain sits under the text, over the background');
+  assert.doesNotMatch(css, /^\.band \{[^}]*isolation: isolate/m, 'the top section must not fence its colour off from the grain layer');
+  assert.match(grain, /feTurbulence/, 'the grain should be random film-style noise, not a regular dither pattern');
+  assert.doesNotMatch(css, /\.band::after/, 'one grain layer for the whole page, not a second one on the top section');
+});

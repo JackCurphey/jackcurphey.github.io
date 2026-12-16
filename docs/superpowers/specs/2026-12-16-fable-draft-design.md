@@ -164,3 +164,19 @@ network, plain heading without scripts.
   re-run clean after it. Tests: site 14/14, counts 3/3.
 - Not checked: Safari, Firefox, a real phone, reduce-motion, the page with scripts blocked
   in the new look.
+
+## Fade, dither, no twinkle, 2026-12-16
+
+Jack, after the page went live: the top "abruptly transitions to the purple background"; fade it instead, add "a small dither effect to the whole page", and "get rid of the twinkle".
+
+- The colour and grain at the top are masked to fade out over the last quarter of the top section, which now sits on the page colour.
+- The ribbon is anchored 75% down its layer so it sits at the same height at every width (found when the fade dimmed it at 1920 and 2560).
+- Dither: an 8 by 8 ordered pattern at double size, fixed over the whole page, soft-light at 30%.
+- The starburst is removed from the ribbon drawing.
+- Tests 15/15 (new check watched failing first). Sweep clean at 375, 1024, 1440, 1920, 2560.
+
+Grain instead of dither (2026-12-16, Jack: "maybe instead of a dither effect I mean grainy", pointing at the landing-page image in the tweet he saved from Leon Lin): the ordered dither and the top-only grain are replaced by one layer of random grey noise over the whole page, overlay blend at 42%. Sweep clean at 375 and 1440; 1024, 1920, 2560 not re-run for this change. Tests 15/15, check changed first and watched failing.
+
+Grain attached to the page (2026-12-16, Jack: "make the grain look follow the page so that it doesn't look just like a filter on top"): the grain layer is positioned over the whole document, not fixed to the screen, so it scrolls with the content. Measured: grain layer height equals page height at 375 and 1440 wide. Tests 15/15, check changed first and watched failing.
+
+Grain under the text (2026-12-16, Jack: "Grain under text"): the grain layer moves below the content (z-index -1), above the page colour and ribbon. The top section no longer isolates its layers, so one grain layer covers both. Sweep clean at 375, 1024, 1440, 1920, 2560; ribbon still moves with the pointer; tests 15/15.
