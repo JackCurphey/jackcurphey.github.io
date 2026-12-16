@@ -135,7 +135,7 @@ test('the look: the top fades out, the whole page is grainy, and there is no twi
   const css = draft().match(/<style>([\s\S]*?)<\/style>/)[1];
   assert.doesNotMatch(css, /<ellipse/, 'the starburst is still in the ribbon drawing');
   const ribbonLayer = css.match(/\.band::before \{[^}]*\}/g).join(' ');
-  assert.match(ribbonLayer, /mask-image: linear-gradient\([^)]*transparent/, 'the colour at the top should fade out before the top section ends');
+  assert.match(ribbonLayer, /mask-image: linear-gradient\(.*transparent/, 'the colour at the top should fade out before the top section ends');
   assert.doesNotMatch(css, /^\.band \{[^}]*background: linear-gradient/m, 'the top section itself should sit on the page colour so there is no hard edge');
   const grain = css.match(/body::after \{[^}]*\}/)?.[0] ?? '';
   assert.match(grain, /position: absolute; inset: 0/, 'the grain should cover the whole page and scroll with it, not sit still on the screen');
@@ -144,5 +144,18 @@ test('the look: the top fades out, the whole page is grainy, and there is no twi
   assert.match(grain, /z-index: -1/, 'the grain sits under the text, over the background');
   assert.doesNotMatch(css, /^\.band \{[^}]*isolation: isolate/m, 'the top section must not fence its colour off from the grain layer');
   assert.match(grain, /feTurbulence/, 'the grain should be random film-style noise, not a regular dither pattern');
-  assert.doesNotMatch(css, /\.band::after/, 'one grain layer for the whole page, not a second one on the top section');
+  assert.doesNotMatch(css.match(/\.band::after \{[^}]*\}/g)?.join(' ') ?? '', /feTurbulence/, 'one grain layer for the whole page, not a second one on the top section');
+  const colour = css.match(/\.band::after \{[^}]*\}/)?.[0] ?? '';
+  assert.match(colour, /inset: 0 0 -\d+% 0/, 'the top colour should run on below the top section, so the two read as one');
+  assert.ok((colour.match(/rgba\(0, 0, 0, [\d.]+\) [\d.]+%/g) ?? []).length >= 6, 'the fade should be eased over many steps, not one straight ramp that ends in a line');
+  assert.doesNotMatch(css, /^\.band \{[^}]*overflow: hidden/m, 'the top section must not cut its colour off at its bottom edge');
+});
+
+test('parallax: the ribbon lags behind the page as it scrolls, and stays still for reduce-motion', () => {
+  const html = draft(), css = html.match(/<style>([\s\S]*?)<\/style>/)[1];
+  assert.match(css.match(/\.band::before \{[^}]*\}/g).join(' '), /var\(--py/, 'the ribbon should be offset by the scroll position');
+  const script = html.match(/<script>\s*\/\/ The ribbon of light[\s\S]*?<\/script>/)?.[0] ?? '';
+  assert.match(script, /addEventListener\('scroll'/, 'something has to follow the scroll');
+  assert.match(script, /setProperty\('--py'/, 'the scroll position has to reach the ribbon');
+  assert.ok(script.indexOf('prefers-reduced-motion') < script.indexOf("addEventListener('scroll'"), 'reduce-motion must switch the parallax off before it starts');
 });

@@ -112,11 +112,14 @@ html { background-image: none; }
    the text: above the page colour and the ribbon (z-index -2), below everything else. */
 body::after { content: ""; position: absolute; inset: 0; z-index: -1; pointer-events: none; background: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='240' height='240'><filter id='n' x='0' y='0' width='100%' height='100%'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' seed='7' stitchTiles='stitch'/><feColorMatrix values='2.2 0 0 0 -.6  2.2 0 0 0 -.6  2.2 0 0 0 -.6  0 0 0 0 1'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); mix-blend-mode: overlay; opacity: .42; }
 article::before, article::after, .how::before, .how::after { display: none; }
-.band { position: relative; overflow: hidden; min-height: min(100svh, 1000px); padding-bottom: 40px; }
-/* The colour and the grain both fade out before the top section ends, so it runs into the page below with no edge.
-   The ribbon is anchored three quarters of the way down so it sits at the same height on wide screens, above the fade and below the name. */
-.band::before { content: ""; position: absolute; inset: -6%; z-index: -2; background: var(--ribbon) center 75% / cover no-repeat, linear-gradient(112deg, #2B1791 0%, #2140BE 34%, #1C2FA6 58%, #251680 100%); translate: var(--ox, 0px) var(--oy, 0px);
-  -webkit-mask-image: linear-gradient(to bottom, #000 70%, transparent 93%); mask-image: linear-gradient(to bottom, #000 70%, transparent 93%); }
+.band { position: relative; overflow-x: clip; min-height: min(100svh, 1000px); padding-bottom: 40px; }
+/* Two layers behind the top section, both free to run past its bottom edge so nothing is cut off in a line.
+   ::after is the colour: it carries on for another 90% of the section's height below it and fades out in a long S-shaped ramp,
+   so the top and the page below read as one piece. ::before is the ribbon of light, which fades out sooner, on the same kind of ramp. */
+.band::before { content: ""; position: absolute; inset: -6%; z-index: -2; background: var(--ribbon) center calc(75% + var(--py, 0px)) / cover no-repeat; translate: var(--ox, 0px) var(--oy, 0px); pointer-events: none;
+  -webkit-mask-image: linear-gradient(to bottom, #000 62%, rgba(0, 0, 0, 0.966) 66.1%, rgba(0, 0, 0, 0.874) 70.2%, rgba(0, 0, 0, 0.741) 74.3%, rgba(0, 0, 0, 0.583) 78.4%, rgba(0, 0, 0, 0.417) 82.6%, rgba(0, 0, 0, 0.259) 86.7%, rgba(0, 0, 0, 0.126) 90.8%, rgba(0, 0, 0, 0.034) 94.9%, transparent 99%); mask-image: linear-gradient(to bottom, #000 62%, rgba(0, 0, 0, 0.966) 66.1%, rgba(0, 0, 0, 0.874) 70.2%, rgba(0, 0, 0, 0.741) 74.3%, rgba(0, 0, 0, 0.583) 78.4%, rgba(0, 0, 0, 0.417) 82.6%, rgba(0, 0, 0, 0.259) 86.7%, rgba(0, 0, 0, 0.126) 90.8%, rgba(0, 0, 0, 0.034) 94.9%, transparent 99%); }
+.band::after { content: ""; position: absolute; inset: 0 0 -90% 0; z-index: -3; pointer-events: none; background: linear-gradient(112deg, #2B1791 0%, #2140BE 34%, #1C2FA6 58%, #251680 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 28%, rgba(0, 0, 0, 0.966) 36.0%, rgba(0, 0, 0, 0.874) 44.0%, rgba(0, 0, 0, 0.741) 52.0%, rgba(0, 0, 0, 0.583) 60.0%, rgba(0, 0, 0, 0.417) 68.0%, rgba(0, 0, 0, 0.259) 76.0%, rgba(0, 0, 0, 0.126) 84.0%, rgba(0, 0, 0, 0.034) 92.0%, transparent 100%); mask-image: linear-gradient(to bottom, #000 28%, rgba(0, 0, 0, 0.966) 36.0%, rgba(0, 0, 0, 0.874) 44.0%, rgba(0, 0, 0, 0.741) 52.0%, rgba(0, 0, 0, 0.583) 60.0%, rgba(0, 0, 0, 0.417) 68.0%, rgba(0, 0, 0, 0.259) 76.0%, rgba(0, 0, 0, 0.126) 84.0%, rgba(0, 0, 0, 0.034) 92.0%, transparent 100%); }
 .band nav { align-items: center; font-weight: 400; font-size: .9375rem; }
 .band nav a { text-decoration: none; }
 .band nav a:last-child { background: var(--ink); color: var(--paper); padding: .7em 1.1em; border-radius: 999px; }
@@ -352,7 +355,7 @@ function startNetwork() {
 if (!reduce) startNetwork(); else document.documentElement.classList.remove('learning');
 </script>
 <script>
-// The ribbon of light drifts a little toward the pointer.
+// The ribbon of light drifts a little toward the pointer, and lags behind the page as it scrolls (a small parallax).
 (() => {
   const stage = document.querySelector('.band');
   if (!stage || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
@@ -369,6 +372,12 @@ if (!reduce) startNetwork(); else document.documentElement.classList.remove('lea
     aim(clamp((e.clientX - (b.left + b.width / 2)) / half), clamp((e.clientY - (b.top + b.height / 2)) / half));
   }, { passive: true });
   document.addEventListener('pointerleave', () => aim(0, 0));
+  // Parallax: the ribbon slides down inside its layer at a quarter of the scroll speed, so it moves slower than the text.
+  // The fade at the bottom of the top section stays where it is, so the ribbon fades out as it reaches it.
+  // Set straight from the scroll event (the browser already sends one per frame), so the ribbon can never be left a step behind.
+  const lag = () => stage.style.setProperty('--py', (Math.min(scrollY, stage.offsetHeight) * .25).toFixed(1) + 'px');
+  addEventListener('scroll', lag, { passive: true });
+  lag();
 })();
 </script>
 </body>
