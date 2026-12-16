@@ -1,650 +1,372 @@
 <!doctype html>
 <html lang="en">
 <head>
-<script>(function(){var t;try{t=localStorage.getItem('theme')}catch(e){}document.documentElement.dataset.theme=(t==='light'||t==='dark')?t:null || 'dark'})();</script>
-<script>document.documentElement.classList.add('js');setTimeout(function(){if(!window.__uiReady)document.documentElement.classList.remove('js')},3000)</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark light">
-<title>Jack Curphey </title>
+<title>Jack Curphey</title>
+<meta name="description" content="Jack Curphey. Mechanical Engineer learning all things AI using all things AI.">
 <link rel="icon" href="favicon.svg" type="image/svg+xml">
-<meta name="description" content="Jack Curphey: Mechanical Engineer learning about all things AI.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@400;600;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Geist:wght@400..900&family=Geist+Mono:wght@400..700&display=swap" rel="stylesheet">
 <style>
-  :root, [data-theme="dark"] {
-    /* "Dusk": 1980s-90s Japanese airbrush sky. Navy at the top, warming slowly through violet, plum and rust down the hero
-       to its warmest just below the hero's bottom line, then slowly into night. No step changes brightness quickly. The warm tones stay dark enough above the horizon for
-       the grey labels there to keep 4.5:1 contrast. */
-    --horizon: 100vh; /* the hero's bottom edge in page pixels; the UI script measures it, this is the no-JavaScript fallback */
-    --sky: linear-gradient(180deg, #0a1238 0, #121f62 calc(var(--horizon) - 700px), #2a1f66 calc(var(--horizon) - 480px), #561f4a calc(var(--horizon) - 320px), #5e2236 calc(var(--horizon) - 180px), #6c2c1a calc(var(--horizon) - 24px), #9a4428 calc(var(--horizon) + 140px), #3a1820 calc(var(--horizon) + 420px), #1c111a calc(var(--horizon) + 800px), #0f0d17 calc(var(--horizon) + 1200px));
-    --paper: #0F0D17;   /* violet night */
-    --paper-2: #1D1830;
-    --ink: #F4E8DC;     /* warm cream */
-    --ink-2: #B3A9C9;   /* lavender grey */
-    --rule: #F4E8DC;
-    --accent: #FF8A5B;  /* sunset orange */
-    --scrim: rgba(8,6,20,.6);
-    --grain-blend: screen; --grain-opacity: .09; --grain-invert: 1;
-  }
-  [data-theme="light"] {
-    --sky: linear-gradient(180deg, #e3e9f8 0, #e8edf9 calc(var(--horizon) - 700px), #ece9f4 calc(var(--horizon) - 480px), #f2e4e6 calc(var(--horizon) - 300px), #f5d6c6 calc(var(--horizon) - 120px), #f6c8aa calc(var(--horizon) + 60px), #f5d2bc calc(var(--horizon) + 300px), #f5e0d2 calc(var(--horizon) + 600px), #F5EEE8 calc(var(--horizon) + 1000px));
-    --paper: #F5EEE8;   /* peach cream */
-    --paper-2: #EBDFDA;
-    --ink: #1B1640;     /* deep indigo */
-    --ink-2: #554E6E;
-    --rule: #1B1640;
-    --accent: #B53C17;  /* burnt orange */
-    --scrim: rgba(27,22,64,.25);
-    --grain-blend: multiply; --grain-opacity: .22; --grain-invert: 0;
-  }
-  :root {
-    --mono: "IBM Plex Mono", ui-monospace, monospace;
-    --sans: "Inter Tight", system-ui, sans-serif;
-    --pad: clamp(20px, 4vw, 56px);
-  }
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  html { background: var(--sky), var(--paper); color: var(--ink); }
-  body { font-family: var(--sans); -webkit-font-smoothing: antialiased; }
-  body::after { /* film grain */
-    content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 50; opacity: var(--grain-opacity); mix-blend-mode: var(--grain-blend); filter: invert(var(--grain-invert));
-    background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .55 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
-  }
-  a { color: inherit; }
-  .mono { font-family: var(--mono); font-size: 12px; letter-spacing: .08em; text-transform: uppercase; }
-  .wrap { padding: 0 var(--pad); max-width: 1440px; margin: 0 auto; }
-  .row { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 14px 0; border-bottom: 1px solid var(--rule); }
-  .row .red { color: var(--accent); }
-  .kbd { color: var(--ink); font-family: var(--mono); font-size: 11px; border: 1px solid var(--ink); border-radius: 4px; padding: 2px 6px; background: transparent; cursor: pointer; }
+/* The look: deep indigo and cyan like 1980s airbrush art, grain over everything, one ribbon of light
+   sweeping behind a centred column, and one orange. The name is drawn in dots by the network. */
+:root {
+  --paper: #F4F4F1;
+  --ink: #1E1E1E;
+  --soft: #6A6A66;    /* quiet text and labels */
+  --ghost: #85857F;   /* the large grey statement */
+  --orange: #FF5A1F;
+  --rule: rgba(52, 104, 184, .11); /* graph-paper lines */
+  --sans: "Geist", "Helvetica Neue", Helvetica, Arial, sans-serif;
+  --mono: "Geist Mono", ui-monospace, Menlo, monospace;
+  --gutter: clamp(20px, 5vw, 72px);
+  --cell: 32px;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+html { color: var(--ink); -webkit-text-size-adjust: 100%; background-color: var(--paper);
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: var(--cell) var(--cell); background-position: center top; }
+body { margin: 0; font: 400 1.125rem/1.55 var(--sans); }
+a { color: inherit; text-decoration: underline; text-decoration-color: var(--orange); text-decoration-thickness: 2px; text-underline-offset: .2em; }
+a:hover { text-decoration-thickness: 4px; }
+:focus-visible { outline: 3px solid var(--orange); outline-offset: 4px; }
+.wrap { width: 100%; max-width: 1240px; margin: 0 auto; padding: 0 var(--gutter); }
+.tag { font: 500 .8125rem/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; }
 
-  /* hero */
-  .hero { position: relative; min-height: calc(100vh - 49px); border-bottom: 1px solid var(--rule); }
-  .hero-text { position: relative; z-index: 1; width: min(54%, 700px); min-height: calc(100vh - 49px); box-sizing: border-box; display: flex; flex-direction: column; justify-content: space-between; padding: clamp(32px, 6vh, 80px) 0 32px; }
-  h1 { font-weight: 800; font-size: clamp(56px, 9.5vw, 156px); line-height: .88; letter-spacing: -.045em; }
-  h1 .grey { color: var(--ink-2); font-weight: 600; }
-  .lede { max-width: 34ch; font-size: clamp(17px, 1.4vw, 21px); line-height: 1.4; margin-top: 32px; }
-  .placeholder { background: var(--paper-2); outline: 1px dashed var(--ink-2); padding: 0 4px; }
-  .hero-meta { display: grid; grid-template-columns: repeat(3, auto); gap: 8px 40px; justify-content: start; margin-top: 40px; }
-  .hero-meta dt { color: var(--ink-2); }
-  .hero-text a { pointer-events: auto; }
-  /* Fig. 1: the name and bio, denoised. The canvas spans the window, from the top of the page to the hero's bottom line. */
-  #noise { position: absolute; top: 0; left: 0; width: 100%; height: var(--horizon); pointer-events: none; display: block; }
-  .diffusing h1, .diffusing .lede { color: transparent; -webkit-user-select: none; user-select: none; cursor: default; } /* only while the script draws them as particles: the dots are the text, so the hidden copy can't be highlighted. Screen readers still read it */
-  .hero .cap { position: absolute; left: 56%; right: 20px; display: flex; justify-content: space-between; z-index: 1; pointer-events: none; }
-  .hero .cap.top { top: 18px; } .hero .cap.bot { bottom: 18px; }
-  #descent { position: absolute; top: 0; left: 56%; width: 44%; height: 100%; display: block; touch-action: pan-y; cursor: grab; } /* Fig. 1: beside the name; vertical swipes still scroll on touch screens */
-  #tstep { margin-left: auto; }
+/* ---- the top ---- */
+.band { display: flex; flex-direction: column; min-height: min(94svh, 1000px); padding: 28px 0 clamp(28px, 5vh, 56px); }
+.band nav { display: flex; gap: 1.75rem; justify-content: flex-end; font-weight: 500; font-size: 1rem; line-height: 1; }
+.stage { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 22px; padding: clamp(20px, 4vh, 48px) var(--gutter); }
+/* The box the network draws in. Its shape is fixed here so the page doesn't jump when the drawing arrives. */
+.board { position: relative; width: 100%; max-width: 1500px; aspect-ratio: 7 / 2; container-type: inline-size; display: grid; place-items: center; }
+/* the same bracket on all four corners */
+h1 { margin: 0; font: 800 13.4cqw/.9 var(--sans); letter-spacing: -.045em; text-align: center; white-space: nowrap; }
+#drawing { position: absolute; inset: 0; width: 100%; height: 100%; display: none; }
+.learning #drawing { display: block; }
+.learning h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } /* still read out; the network draws it instead */
+/* a dimension line under the box: arrowheads at both ends, the measurement in the middle */
+.under { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 25rem); gap: 2rem 4rem; align-items: end; }
+.bio { margin: 0; font-weight: 700; font-size: clamp(1.75rem, 3.5vw, 3rem); line-height: 1; letter-spacing: -.04em; color: var(--ghost); max-width: 17ch; text-wrap: balance; }
+.run { font-size: 1rem; line-height: 1.45; color: var(--soft); }
+.run p { margin: 0 0 .9rem; }
+.run b { font: 500 .9375em var(--mono); color: var(--ink); font-variant-numeric: tabular-nums; }
+.run .row { display: flex; align-items: center; gap: 1.25rem; }
+#curve { flex: 1; min-width: 0; height: 40px; overflow: visible; }
+#curve polyline { fill: none; stroke: var(--orange); stroke-width: 2; stroke-linejoin: round; stroke-linecap: round; vector-effect: non-scaling-stroke; }
+button { font: 500 .9375rem/1 var(--sans); color: var(--paper); background: var(--ink); border: 0; padding: .8em 1em; cursor: pointer; white-space: nowrap; }
+button:hover { background: var(--orange); color: var(--ink); }
 
-  /* index */
-  .section-head { display: flex; justify-content: space-between; align-items: baseline; padding: 64px 0 20px; border-bottom: 1px solid var(--rule); }
-  .section-head h2 { font-size: clamp(32px, 4vw, 56px); letter-spacing: -.035em; font-weight: 800; }
-  table { width: 100%; border-collapse: collapse; }
-  td, th { text-align: left; padding: 18px 0; border-bottom: 1px solid var(--rule); font-weight: 400; vertical-align: baseline; }
-  th { padding: 10px 0; }
-  td.n { font-family: var(--mono); width: 8ch; }
-  td.t { font-size: clamp(22px, 2.4vw, 34px); font-weight: 600; letter-spacing: -.02em; }
-  tr.link { cursor: pointer; transition: background .2s; }
-  tr.link:hover { background: var(--paper-2); }
-  tr.link:hover td.t, tr.link td.t a:focus-visible { color: var(--accent); }
-  td.t a { text-decoration: none; }
-  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-  tr.empty td { color: var(--ink-2); }
+/* ---- the page ---- */
+main { padding: clamp(48px, 8vw, 112px) 0 0; }
+.strip { margin: 0; background: var(--orange); font-weight: 700; font-size: clamp(2rem, 4.4vw, 3.5rem); line-height: 1; letter-spacing: -.045em; padding: .32em .4em .38em; }
+/* A dashed guide line above each project, with a + where it meets each margin. Each block marks its own
+   top corners and the block after it marks the bottom ones, so every block ends up with all four. */
+article, .how { position: relative; display: grid; grid-template-columns: minmax(0, 4fr) minmax(0, 8fr); gap: 1.5rem 4rem; border-top: 1.5px dashed var(--orange); }
+article { padding: clamp(36px, 5vw, 64px) 0; margin-top: clamp(28px, 4vw, 48px); }
+article + article { margin-top: 0; }
+article::before, article::after, .how::before, .how::after { content: ""; position: absolute; top: -11px; width: 21px; height: 21px;
+  background: linear-gradient(var(--ink), var(--ink)) center / 100% 2px no-repeat, linear-gradient(var(--ink), var(--ink)) center / 2px 100% no-repeat; }
+article::before, .how::before { left: -10px; }
+article::after, .how::after { right: -10px; }
+h3 { margin: 0 0 .6rem; font-weight: 800; font-size: clamp(2.25rem, 3.7vw, 3.25rem); line-height: .95; letter-spacing: -.05em; }
+.kind { margin: 0; color: var(--soft); }
+.what { margin: 0; font-size: 1.25rem; line-height: 1.45; letter-spacing: -.01em; max-width: 58ch; }
+/* the parts of each project, joined in the order things pass between them */
+.parts { list-style: none; margin: 2.25rem 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 34rem; }
+.parts li { position: relative; padding-top: 1.6rem; }
+.parts li::before { content: ""; position: absolute; top: 0; left: 0; width: 12px; height: 12px; background: var(--ink); }
+.parts li:not(:last-child)::after { content: ""; position: absolute; top: 5px; left: 12px; right: 0; height: 2px; background: var(--ink); }
+dl { margin: 2.25rem 0 0; display: grid; grid-template-columns: 8.5rem minmax(0, 1fr); gap: .7rem 1.5rem; font-size: 1.0625rem; max-width: 46rem; }
+dt { color: var(--soft); padding-top: .35em; }
+dd { margin: 0; }
+dd b { font-weight: 700; font-variant-numeric: tabular-nums; }
+.how { padding: clamp(48px, 7vw, 96px) 0; }
+.how h2 { margin: 0; font-weight: 800; font-size: clamp(1.75rem, 2.8vw, 2.5rem); line-height: .98; letter-spacing: -.045em; }
+.how p { margin: 0 0 1em; max-width: 60ch; }
+footer { background: var(--ink); color: var(--paper); padding: clamp(40px, 6vw, 72px) 0; }
+footer .wrap { display: flex; flex-wrap: wrap; gap: 1.75rem 2rem; justify-content: space-between; align-items: end; }
+footer span:first-child { font-weight: 800; font-size: clamp(2rem, 5vw, 4rem); line-height: .9; letter-spacing: -.05em; }
 
-  /* field note poster */
-  .note { margin: 64px 0; border: 1px solid var(--rule); }
-  .note-grid { display: grid; grid-template-columns: 1fr 1fr; }
-  .note-grid > div { padding: clamp(20px, 3vw, 40px); }
-  .note-grid > div + div { border-left: 1px solid var(--rule); }
-  .note h3 { font-size: clamp(44px, 6.4vw, 104px); font-weight: 800; letter-spacing: -.045em; line-height: .9; margin: 28px 0 32px; }
-  .note h3 .grey { color: var(--ink-2); font-weight: 600; }
-  .diagram { width: 100%; height: auto; display: block; margin: 8px 0 24px; }
-  .notes-block { border-top: 1px solid var(--rule); padding-top: 16px; margin-top: 16px; }
-  .notes-block p { font-size: 17px; line-height: 1.5; max-width: 46ch; margin-top: 10px; }
-  .notes-block p b { font-weight: 600; }
-  .stats { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); column-gap: 24px; border-top: 1px solid var(--rule); margin-top: 24px; }
-  .stats > div { padding-top: 16px; }
-  .big { font-size: clamp(72px, 9vw, 144px); font-weight: 800; letter-spacing: -.06em; line-height: .9; margin-top: 8px; }
-  .big.red { color: var(--accent); }
-  .stats > div { container-type: inline-size; } /* lets a number size itself to its own column */
-  .big.long { font-size: 72px; font-size: clamp(36px, 28cqi, 104px); } /* "7900+" is about 3.1em wide */
-  .spec { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-  .chip { font-family: var(--mono); font-size: 12px; border: 1px solid var(--ink); border-radius: 999px; padding: 6px 12px; }
-  .code { font-family: var(--mono); font-size: 13px; line-height: 1.6; margin-top: 12px; padding: 16px; border: 1px solid var(--rule); overflow-x: auto; white-space: pre; }
-  .note-foot { display: flex; justify-content: space-between; padding: 12px clamp(20px, 3vw, 40px); border-top: 1px solid var(--rule); }
+@media (max-width: 760px) {
+  .board { aspect-ratio: 3 / 2; }
+  h1 { font-size: 21.5cqw; white-space: normal; word-spacing: 100cqw; } /* one word a line */
+  .under, article, .how { grid-template-columns: minmax(0, 1fr); }
+  .what { font-size: 1.125rem; }
+  dl { grid-template-columns: 6.5rem minmax(0, 1fr); gap: .6rem 1rem; }
+  article::before, .how::before { left: -6px; } article::after, .how::after { right: -6px; }
+  .parts { font-size: .6875rem; letter-spacing: 0; }
+}
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
-  footer { padding: 64px 0 40px; border-top: 1px solid var(--rule); display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 24px; }
-  footer .huge { font-size: clamp(40px, 5vw, 80px); font-weight: 800; letter-spacing: -.045em; line-height: .9; }
-  .pill { display: inline-flex; align-items: center; gap: 10px; background: var(--ink); color: var(--paper); text-decoration: none; border-radius: 999px; padding: 14px 22px; font-weight: 600; margin-top: 24px; }
-  .pill:hover { background: var(--accent); }
+/* ---- the look: indigo and cyan airbrush, one ribbon of light, one orange ---- */
+:root { --dot: #1E1E1E; --dot-shape: round; --dot-full: .5; --face: "Geist"; --face-weight: 800; --face-track: -.045; --face-case: none;
+  --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='220' height='220'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='2' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .9 -.25'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
 
-  /* command menu */
-  .cmdk-back { position: fixed; inset: 0; background: var(--scrim); display: none; z-index: 60; align-items: flex-start; justify-content: center; padding-top: 18vh; }
-  .cmdk-back.open { display: flex; }
-  .cmdk { width: min(560px, 92vw); background: var(--paper); border: 1px solid var(--ink); box-shadow: 8px 8px 0 var(--ink); }
-  .cmdk input { width: 100%; border: 0; border-bottom: 1px solid var(--ink); background: transparent; font: 500 18px var(--sans); padding: 18px 20px; outline: none; color: var(--ink); }
-  .cmdk ul { list-style: none; max-height: 320px; overflow: auto; }
-  .cmdk li { display: flex; justify-content: space-between; padding: 12px 20px; cursor: pointer; font-size: 16px; }
-  .cmdk li.active { background: var(--ink); color: var(--paper); }
-  .cmdk li .mono { opacity: .6; }
-  .cmdk .hint { padding: 10px 20px; border-top: 1px solid var(--ink); color: var(--ink-2); }
+:root { --paper: #121113; --ink: #F5F2EC; --soft: #A7A3A8; --ghost: #A7A3A8; --orange: #FF7A45; --dot: #F7F4EE; --dot-full: .46; --face-weight: 500; --face-track: -.035;
+   }
+html { background-image: none; }
+article::before, article::after, .how::before, .how::after { display: none; }
+.band { position: relative; isolation: isolate; overflow: hidden; min-height: min(100svh, 1000px); padding-bottom: 40px; }
+.band::before { content: ""; position: absolute; inset: -6%; z-index: -2; background: var(--ribbon) center / cover no-repeat; translate: var(--ox, 0px) var(--oy, 0px); }
+.band::after { content: ""; position: absolute; inset: 0; z-index: -1; background: var(--grain); opacity: .55; mix-blend-mode: overlay; pointer-events: none; }
+.band nav { align-items: center; font-weight: 400; font-size: .9375rem; }
+.band nav a { text-decoration: none; }
+.band nav a:last-child { background: var(--ink); color: var(--paper); padding: .7em 1.1em; border-radius: 999px; }
+.stage { flex: 0 1 auto; margin-top: auto; padding-block: clamp(20px, 5vh, 56px) 0; }
+.board { max-width: 1040px; }
+.under { display: flex; flex-direction: column; align-items: center; gap: clamp(24px, 4vh, 40px); margin-bottom: auto; padding-bottom: clamp(20px, 4vh, 48px); }
+.bio { font-weight: 400; font-size: clamp(1.0625rem, 1.5vw, 1.3125rem); line-height: 1.35; letter-spacing: -.01em; max-width: 26ch; text-align: center; }
+.run { width: min(100%, 37rem); padding: 20px 22px 18px; border-radius: 22px; color: #D2CDD0; background: rgba(24, 18, 28, .6); border: 1px solid rgba(255, 255, 255, .14); -webkit-backdrop-filter: blur(22px) saturate(1.3); backdrop-filter: blur(22px) saturate(1.3); }
+button { border-radius: 999px; padding: .85em 1.25em; color: #fff; background: linear-gradient(100deg, #E8408F, #FF7A45); }
+button:hover { color: #fff; background: linear-gradient(100deg, #F0559E, #FF8C5C); }
+.also { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .75rem 2rem; margin: 0 auto; font-size: 1.0625rem; font-weight: 500; }
+.also span { font-size: .8125rem; font-weight: 400; color: var(--soft); margin-right: auto; }
+.also a { text-decoration: none; color: #E4DFE0; }
+.tag { font: 400 .875rem/1.3 var(--sans); text-transform: none; letter-spacing: 0; color: var(--soft); }
+.strip { background: none; padding: 0; font-weight: 500; letter-spacing: -.035em; font-size: clamp(2.5rem, 6vw, 4.5rem); }
+:is(article, .how) { border-top: 1px solid #2C2A2E; }
+:is(h3, .how h2) { font-weight: 500; letter-spacing: -.035em; }
+.parts li::before { border-radius: 50%; background: linear-gradient(100deg, #E8408F, #FF7A45); }
+footer { background: var(--paper); color: var(--ink); border-top: 1px solid #2C2A2E; } footer span:first-child { font-weight: 500; }
+@media (max-width: 760px) { .parts { font-size: .6875rem; } .also { display: none; } }
 
-  .js .reveal { opacity: 0; transform: translateY(16px); transition: opacity .8s cubic-bezier(.2,.7,.2,1), transform .8s cubic-bezier(.2,.7,.2,1); }
-  .js .reveal.in { opacity: 1; transform: none; }
-  @media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
-  @media (prefers-reduced-motion: reduce) { .js .reveal { opacity: 1; transform: none; transition: none; } }
-
-  @media (max-width: 860px) {
-    .hero-text { width: auto; justify-content: flex-start; padding-top: 72px; } /* the hero fills the first screen; the labels stay under the bio, clear of the bright orange at the bottom */
-    .hero .cap { left: 0; right: 0; }
-    #descent { left: 0; width: 100%; top: auto; bottom: 0; height: 46%; } /* phones: in the sky under the labels */
-    .note-grid { grid-template-columns: 1fr; }
-    .note-grid > div + div { border-left: 0; border-top: 1px solid var(--rule); }
-    footer { grid-template-columns: 1fr; }
-    .hide-sm { display: none; }
-  }
+:root { --paper: #17135E; --ink: #FFFFFF; --soft: #BFCBFA; --ghost: #D5DEFF; --orange: #FF8A4C; --dot: #FFFFFF;
+  --ribbon: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 1440 900' preserveAspectRatio='xMidYMid slice'><defs><filter id='a' filterUnits='userSpaceOnUse' x='-400' y='-400' width='2240' height='1700'><feGaussianBlur stdDeviation='80'/></filter><filter id='b' filterUnits='userSpaceOnUse' x='-400' y='-400' width='2240' height='1700'><feGaussianBlur stdDeviation='46'/></filter><filter id='c' filterUnits='userSpaceOnUse' x='-400' y='-400' width='2240' height='1700'><feGaussianBlur stdDeviation='24'/></filter><filter id='d' filterUnits='userSpaceOnUse' x='-400' y='-400' width='2240' height='1700'><feGaussianBlur stdDeviation='10'/></filter><filter id='e' filterUnits='userSpaceOnUse' x='-400' y='-400' width='2240' height='1700'><feGaussianBlur stdDeviation='14'/></filter></defs><g fill='none' stroke-linecap='round' transform='translate(0 -95)'><path d='M-160 830 C 260 600 470 800 790 735 S 1240 600 1335 350 S 1400 90 1640 10' stroke='%233F7BFF' stroke-width='320' filter='url(%23a)' opacity='.9'/><path d='M-160 830 C 260 600 470 800 790 735 S 1240 600 1335 350 S 1400 90 1640 10' stroke='%2345C4F7' stroke-width='190' filter='url(%23b)'/><path d='M-160 830 C 260 600 470 800 790 735 S 1240 600 1335 350 S 1400 90 1640 10' stroke='%23A8E9FF' stroke-width='90' filter='url(%23c)'/><path d='M-160 830 C 260 600 470 800 790 735 S 1240 600 1335 350 S 1400 90 1640 10' stroke='%23FFFFFF' stroke-width='24' filter='url(%23d)' opacity='.95'/></g><g transform='translate(1262 468)' fill='%23fff'><circle r='30' filter='url(%23e)'/><ellipse rx='230' ry='2.4' transform='rotate(-62)'/><ellipse rx='95' ry='2' transform='rotate(28)'/><ellipse rx='60' ry='1.6' transform='rotate(-17)'/></g></svg>"); }
+.band { background: linear-gradient(112deg, #2B1791 0%, #2140BE 34%, #1C2FA6 58%, #251680 100%); }
+.band::after { opacity: .6; mix-blend-mode: soft-light; }
+.run { color: #DDE4FF; background: rgba(22, 16, 96, .55); border-color: rgba(255, 255, 255, .22); }
+button, button:hover { color: #17135E; background: #FF8A4C; }
+button:hover { background: #FFA06C; }
+.band nav a:last-child { color: #17135E; }
+.also a { color: #fff; } .also { text-shadow: 0 0 14px #17135E, 0 0 4px rgba(23, 19, 94, .8); } .also span { color: #fff; }
+:is(article, .how), footer { border-top-color: #3A35A0; }
+.parts li::before { background: #FF8A4C; } .parts li::after { background: #7F8CE0; }
 </style>
+<script>/* hide the plain heading only if the network is about to draw it */ if (window.Worker && !matchMedia('(prefers-reduced-motion: reduce)').matches) document.documentElement.classList.add('learning');</script>
 </head>
 <body>
-<canvas id="noise" aria-hidden="true"></canvas>
 
-<div class="wrap">
-  <div class="row mono">
-    <span>JC <span class="red">/</span> Field Notes</span>
-    <span class="hide-sm">Vol. 01 — Dec 2026</span>
-    <span><button type="button" class="kbd" id="theme" aria-label="Switch to light mode">Light</button> <button type="button" class="kbd" id="kbtn" aria-label="Open command menu" aria-haspopup="dialog">⌘K</button></span>
+<header class="band" id="top">
+  <nav class="wrap" aria-label="On this page">
+    <a href="#projects">Projects</a>
+    <a href="#how">About the name</a>
+    <a href="https://github.com/JackCurphey">GitHub</a>
+  </nav>
+
+  <div class="stage">
+    <div class="board" id="board">
+      <h1>Jack Curphey</h1>
+      <canvas id="drawing" aria-hidden="true"></canvas>
+    </div>
   </div>
 
-  <section class="hero">
-    <div class="hero-text">
-      <div>
-        <h1>Jack<br>Curphey.</h1>
-        <p class="lede">Mechanical Engineer learning all things AI using all things AI</p>
+  <div class="wrap under">
+    <p class="bio">Mechanical Engineer learning all things AI using all things AI</p>
+    <div class="run" id="run" hidden>
+      <p>A neural network with <b id="params"></b> weights <span id="verb">is learning</span> to draw this name. Step <b id="step"></b> of <b id="of"></b>, loss <b id="loss"></b>.</p>
+      <div class="row">
+        <svg id="curve" viewBox="0 0 200 40" preserveAspectRatio="none" role="img" aria-label="The loss falling as the network learns"><polyline points=""/></svg>
+        <button id="again" type="button">Train again from scratch</button>
       </div>
-      <dl class="hero-meta mono reveal">
-        <dt>Notes</dt><dt>Status</dt><dt>Source</dt>
-        <dd>03</dd><dd>Building</dd><dd><a href="https://github.com/JackCurphey">GitHub ↗</a></dd>
-      </dl>
     </div>
-    <canvas id="descent" aria-label="A ball rolling down a loss surface by gradient descent. The lower its loss, the sharper the name. Clicking the surface drops the ball there; dragging turns it."></canvas>
-    <div class="cap top mono"><span>Fig. 1</span><span>Gradient descent</span></div>
-    <div class="cap bot mono"><span id="tstep">Step 000 / loss —</span></div>
+  </div>
+  <p class="wrap also"><span>Projects</span> <a href="#agent-inbox">Agent Inbox</a> <a href="#botsmith">Botsmith</a> <a href="#wheelhouse">Wheelhouse</a></p>
+</header>
+
+<main>
+  <section class="wrap" id="projects">
+    <h2 class="strip">Projects</h2>
+
+    <article id="agent-inbox">
+      <div>
+        <h3>Agent Inbox</h3>
+        <p class="kind tag">Chrome extension, 2026</p>
+      </div>
+      <div>
+        <p class="what">An extra button inside X that saves a tweet to a folder on your computer, so you can tell your agents to go through it and review what you saved.</p>
+        <ol class="parts tag"><li>Tweet</li><li>Local folder</li><li>Agent</li></ol>
+        <dl>
+          <dt class="tag">Built with</dt><dd>TypeScript, WXT, Chrome MV3, Vitest, Playwright</dd>
+          <dt class="tag">Tested by</dt><dd><b data-count="650" data-source="tweet-inbox-unit">650</b> unit tests and <b data-count="19" data-source="tweet-inbox-browser">19</b> browser tests</dd>
+          <dt class="tag">Status</dt><dd>Not public yet.</dd>
+        </dl>
+      </div>
+    </article>
+
+    <article id="botsmith">
+      <div>
+        <h3>Botsmith</h3>
+        <p class="kind tag">Discord bot kit, 2026</p>
+      </div>
+      <div>
+        <p class="what">A kit for making your own Discord bot. You give it a name and a personality, and it runs on a language model on your own computer. It started as a little personal project to run one bot on my own server, and I've been building it out so other people can use it too.</p>
+        <ol class="parts tag"><li>Profile</li><li>Local model</li><li>Discord</li></ol>
+        <dl>
+          <dt class="tag">Built with</dt><dd>JavaScript, Node.js, discord.js, Ollama</dd>
+          <dt class="tag">Tested by</dt><dd><b data-count="780" data-source="botsmith-tests">780</b> tests, with <b data-count="1" data-source="botsmith-deps">1</b> dependency</dd>
+          <dt class="tag">Status</dt><dd>Early, v0.1. Open source. <a href="https://github.com/JackCurphey/botsmith">Botsmith on GitHub</a></dd>
+        </dl>
+      </div>
+    </article>
+
+    <article id="wheelhouse">
+      <div>
+        <h3>Wheelhouse</h3>
+        <p class="kind tag">Bike shop system, 2026</p>
+      </div>
+      <div>
+        <p class="what">A till, workshop and website system for independent bike shops. It's the biggest thing I've worked on, and it covers everything a bike shop does day to day, from selling, repairs, website management and more. Mostly done as a project to learn more about agentic development, which I will hopefully soon be able to pass along to shops to be able to have a cheaper, simpler to use, more thorough all in one POS system</p>
+        <ul class="parts tag"><li>Till</li><li>Workshop</li><li>Website</li></ul>
+        <dl>
+          <dt class="tag">Built with</dt><dd>React, TypeScript, Node.js, PostgreSQL, Playwright</dd>
+          <dt class="tag">Size</dt><dd><b><span data-count="7900" data-source="wheelhouse-commits">7900</span>+</b> commits and <b><span data-count="1200" data-source="wheelhouse-test-files">1200</span>+</b> test files</dd>
+          <dt class="tag">Built so far</dt><dd>Till, refunds and quotes, end of day, workshop jobs, repair booking, customers and bikes, stock and deliveries, Cycle to Work, reports, online orders, shop website</dd>
+          <dt class="tag">Status</dt><dd>In development. Closed source, not released yet.</dd>
+        </dl>
+      </div>
+    </article>
   </section>
 
-  <div class="section-head">
-    <h2>Index</h2><span class="mono">03 entries</span>
+  <section class="wrap">
+    <div class="how" id="how">
+      <h2>About the name at the top</h2>
+      <div>
+        <p>It isn't an image. Each time this page loads, a small neural network starts from random weights and learns to draw it.</p>
+        <p>The network is given a position on the page and guesses how much ink belongs there. Its guess is compared with the real lettering, and every weight is nudged so the next guess is a little less wrong. A few thousand nudges later, the name is readable. Each dot's size is how sure the network is that there's ink at that spot.</p>
+        <p>The step count and the loss beside it are that run's real numbers, so no two visits look quite the same. It's plain JavaScript running in your browser, with no libraries.</p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Jack Curphey</span>
+    <span>More soon. <a href="https://github.com/JackCurphey">GitHub</a></span>
   </div>
-  <table>
-    <tr class="mono"><th>No.</th><th>Project</th><th class="hide-sm">Kind</th><th>Year</th></tr>
-    <tr class="link" data-go="#note-01"><td class="n">01</td><td class="t"><a href="#note-01">Agent Inbox</a></td><td class="mono hide-sm">Chrome extension</td><td class="mono">2026</td></tr>
-    <tr class="link" data-go="#note-02"><td class="n">02</td><td class="t"><a href="#note-02">Botsmith</a></td><td class="mono hide-sm">Discord bot kit</td><td class="mono">2026</td></tr>
-    <tr class="link" data-go="#note-03"><td class="n">03</td><td class="t"><a href="#note-03">Wheelhouse</a></td><td class="mono hide-sm">Bike shop system</td><td class="mono">2026</td></tr>
-    <tr class="empty"><td class="n">04</td><td class="t">—</td><td class="mono hide-sm">Next field note</td><td class="mono">—</td></tr>
-  </table>
-
-  <article class="note reveal" id="note-01">
-    <div class="row mono" style="padding:12px clamp(20px,3vw,40px)">
-      <span>Field Note 01 / 03</span><span class="hide-sm">Agent Inbox</span><span>Chrome extension</span>
-    </div>
-    <div class="note-grid">
-      <div>
-        <h3>Agent Inbox.<br><span class="grey">Chrome extension.</span></h3>
-        <svg class="diagram" viewBox="0 0 520 170" fill="none" stroke="currentColor" stroke-width="1">
-          <!-- tweet -->
-          <rect x="10" y="40" width="120" height="90" />
-          <line x1="22" y1="60" x2="96" y2="60"/><line x1="22" y1="74" x2="116" y2="74"/><line x1="22" y1="88" x2="80" y2="88"/>
-          <rect x="22" y="100" width="40" height="18"/>
-          <!-- arrow -->
-          <line x1="140" y1="85" x2="196" y2="85"/><path d="M190 80 L197 85 L190 90"/>
-          <!-- folder -->
-          <path d="M206 55 h40 l10 10 h64 v70 h-114 z"/>
-          <line x1="218" y1="92" x2="306" y2="92" stroke-dasharray="2 4"/><line x1="218" y1="108" x2="290" y2="108" stroke-dasharray="2 4"/>
-          <!-- arrow -->
-          <line x1="330" y1="85" x2="386" y2="85"/><path d="M380 80 L387 85 L380 90"/>
-          <!-- agent -->
-          <circle cx="446" cy="85" r="44"/><circle cx="446" cy="85" r="28" stroke-dasharray="3 3"/>
-          <circle cx="446" cy="85" r="5" class="accent" stroke="none"/>
-          <g font-family="IBM Plex Mono" font-size="10" fill="currentColor" stroke="none" letter-spacing=".08em">
-            <text x="10" y="150">A. TWEET</text><text x="206" y="150">B. LOCAL FOLDER</text><text x="410" y="150">C. AGENT</text>
-          </g>
-        </svg>
-        <div class="notes-block">
-          <span class="mono">About</span>
-          <p>An extra button inside X that saves a tweet to a folder on your computer, so you can tell your agents to go through it and review what you saved.</p>
-        </div>
-      </div>
-      <div>
-        <span class="mono">Stack</span>
-        <div class="spec"><span class="chip">TypeScript</span><span class="chip">WXT</span><span class="chip">Chrome MV3</span><span class="chip">Vitest</span><span class="chip">Playwright</span></div>
-        <div class="stats">
-          <div><span class="mono">Unit tests</span><div class="big red" data-count="650" data-source="tweet-inbox-unit">650</div></div>
-          <div><span class="mono">Browser tests</span><div class="big" data-count="19" data-source="tweet-inbox-browser">19</div></div>
-        </div>
-        <div class="notes-block">
-          <span class="mono">Status</span>
-          <p>Not public yet.</p>
-        </div>
-      </div>
-    </div>
-    <div class="note-foot mono"><span>jackcurphey.com</span><span>06 Dec 2026</span></div>
-  </article>
-
-  <article class="note reveal" id="note-02">
-    <div class="row mono" style="padding:12px clamp(20px,3vw,40px)">
-      <span>Field Note 02 / 03</span><span class="hide-sm">Botsmith</span><span>Discord bot kit</span>
-    </div>
-    <div class="note-grid">
-      <div>
-        <h3>Botsmith.<br><span class="grey">Discord bot kit.</span></h3>
-        <svg class="diagram" viewBox="0 0 520 170" fill="none" stroke="currentColor" stroke-width="1">
-          <!-- profile folder -->
-          <path d="M10 55 h40 l10 10 h64 v70 h-114 z"/>
-          <line x1="22" y1="88" x2="96" y2="88"/><line x1="22" y1="104" x2="110" y2="104"/><line x1="22" y1="120" x2="70" y2="120"/>
-          <!-- arrow -->
-          <line x1="140" y1="85" x2="196" y2="85"/><path d="M190 80 L197 85 L190 90"/>
-          <!-- bot + local model -->
-          <rect x="206" y="45" width="114" height="80" rx="40"/>
-          <circle cx="245" cy="85" r="5" class="accent" stroke="none"/><circle cx="281" cy="85" r="5" fill="currentColor" stroke="none"/>
-          <!-- arrow -->
-          <line x1="330" y1="85" x2="386" y2="85"/><path d="M380 80 L387 85 L380 90"/>
-          <!-- chat -->
-          <path d="M396 48 h100 v36 h-76 l-12 10 v-10 h-12 z"/>
-          <path d="M420 100 h100 v30 h-12 v10 l-12 -10 h-76 z" stroke-dasharray="3 3"/>
-          <g font-family="IBM Plex Mono" font-size="10" fill="currentColor" stroke="none" letter-spacing=".08em">
-            <text x="10" y="155">A. PROFILE</text><text x="206" y="155">B. LOCAL MODEL</text><text x="410" y="155">C. DISCORD</text>
-          </g>
-        </svg>
-        <div class="notes-block">
-          <span class="mono">About</span>
-          <p>A kit for making your own Discord bot. You give it a name and a personality, and it runs on a language model on your own computer. It started as a little personal project to run one bot on my own server, and I've been building it out so other people can use it too.</p>
-        </div>
-      </div>
-      <div>
-        <span class="mono">Stack</span>
-        <div class="spec"><span class="chip">JavaScript</span><span class="chip">Node.js</span><span class="chip">discord.js</span><span class="chip">Ollama</span></div>
-        <div class="stats">
-          <div><span class="mono">Tests</span><div class="big red" data-count="780" data-source="botsmith-tests">780</div></div>
-          <div><span class="mono">Dependencies</span><div class="big" data-count="1" data-source="botsmith-deps">1</div></div>
-        </div>
-        <div class="notes-block" style="margin-top:32px">
-          <span class="mono">profiles/default/profile.json — excerpt</span>
-<pre class="code">{
-  "name": "Bot",
-  "wakeWord": "bot",
-  "moods": { "modes": {
-    "playful": { "weight": 50 },
-    "helpful": { "weight": 50 }
-  } }
-}</pre>
-        </div>
-        <div class="notes-block">
-          <span class="mono">Status</span>
-          <p>Early, v0.1. Open source.</p>
-          <a class="pill" href="https://github.com/JackCurphey/botsmith">Botsmith on GitHub ↗</a>
-        </div>
-      </div>
-    </div>
-    <div class="note-foot mono"><span>jackcurphey.com</span><span>06 Dec 2026</span></div>
-  </article>
-
-  <article class="note reveal" id="note-03">
-    <div class="row mono" style="padding:12px clamp(20px,3vw,40px)">
-      <span>Field Note 03 / 03</span><span class="hide-sm">Wheelhouse</span><span>Bike shop system</span>
-    </div>
-    <div class="note-grid">
-      <div>
-        <h3>Wheelhouse.<br><span class="grey">Bike shop system.</span></h3>
-        <svg class="diagram" viewBox="0 0 520 170" fill="none" stroke="currentColor" stroke-width="1">
-          <!-- till: screen on a stand -->
-          <rect x="20" y="30" width="110" height="70" rx="4"/>
-          <line x1="34" y1="50" x2="96" y2="50"/><line x1="34" y1="64" x2="116" y2="64"/><line x1="34" y1="78" x2="80" y2="78"/>
-          <line x1="75" y1="100" x2="75" y2="114"/><line x1="50" y1="114" x2="100" y2="114"/>
-          <!-- workshop: a wheel -->
-          <circle cx="260" cy="72" r="42"/><circle cx="260" cy="72" r="36"/>
-          <line x1="260" y1="36" x2="260" y2="108"/><line x1="224" y1="72" x2="296" y2="72"/>
-          <line x1="234.5" y1="46.5" x2="285.5" y2="97.5"/><line x1="285.5" y1="46.5" x2="234.5" y2="97.5"/>
-          <circle cx="260" cy="72" r="6" class="accent" stroke="none"/>
-          <!-- website: a browser window -->
-          <rect x="390" y="30" width="110" height="84" rx="4"/>
-          <line x1="390" y1="46" x2="500" y2="46"/>
-          <circle cx="400" cy="38" r="2.5"/><circle cx="409" cy="38" r="2.5"/><circle cx="418" cy="38" r="2.5"/>
-          <rect x="402" y="58" width="38" height="44"/><rect x="450" y="58" width="38" height="44"/>
-          <!-- one system underneath -->
-          <path d="M75 124 v8 H445 v-8" stroke-dasharray="3 3"/><line x1="260" y1="124" x2="260" y2="132" stroke-dasharray="3 3"/>
-          <g font-family="IBM Plex Mono" font-size="10" fill="currentColor" stroke="none" letter-spacing=".08em">
-            <text x="20" y="155">A. TILL</text><text x="216" y="155">B. WORKSHOP</text><text x="390" y="155">C. WEBSITE</text>
-          </g>
-        </svg>
-        <div class="notes-block">
-          <span class="mono">About</span>
-          <p>A till, workshop and website system for independent bike shops. It's the biggest thing I've worked on, and it covers everything a bike shop does day to day, from selling, repairs, website management and more. Mostly done as a project to learn more about agentic development, which I will hopefully soon be able to pass along to shops to be able to have a cheaper, simpler to use, more thorough all in one POS system</p>
-        </div>
-      </div>
-      <div>
-        <span class="mono">Stack</span>
-        <div class="spec"><span class="chip">React</span><span class="chip">TypeScript</span><span class="chip">Node.js</span><span class="chip">PostgreSQL</span><span class="chip">Playwright</span></div>
-        <div class="stats">
-          <div><span class="mono">Commits</span><div class="big red long"><span data-count="7900" data-source="wheelhouse-commits">7900</span>+</div></div>
-          <div><span class="mono">Test files</span><div class="big long"><span data-count="1200" data-source="wheelhouse-test-files">1200</span>+</div></div>
-        </div>
-        <div class="notes-block" style="margin-top:32px">
-          <span class="mono">Built so far</span>
-          <div class="spec"><span class="chip">Till</span><span class="chip">Refunds and quotes</span><span class="chip">End of day</span><span class="chip">Workshop jobs</span><span class="chip">Repair booking</span><span class="chip">Customers and bikes</span><span class="chip">Stock and deliveries</span><span class="chip">Cycle to Work</span><span class="chip">Reports</span><span class="chip">Online orders</span><span class="chip">Shop website</span></div>
-        </div>
-        <div class="notes-block">
-          <span class="mono">Status</span>
-          <p>In development. Closed source, not released yet.</p>
-        </div>
-      </div>
-    </div>
-  </article>
-
-  <footer>
-    <div>
-      <div class="huge">More soon.</div>
-      <a class="pill" href="https://github.com/JackCurphey">GitHub ↗</a>
-    </div>
-    <div class="mono"><div style="color:var(--ink-2);margin-bottom:8px">Colophon</div>Inter Tight<br>IBM Plex Mono<br>Canvas<br>No framework</div>
-    <div class="mono"><div style="color:var(--ink-2);margin-bottom:8px">Shortcut</div>⌘K anywhere</div>
-  </footer>
-</div>
-
-<div class="cmdk-back" id="cmdk"><div class="cmdk" role="dialog" aria-modal="true" aria-label="Command menu">
-  <input id="cmdk-in" aria-label="Search commands" placeholder="Type a command…" autocomplete="off" role="combobox" aria-expanded="true" aria-controls="cmdk-list">
-  <ul id="cmdk-list" role="listbox" aria-label="Commands"></ul>
-  <div class="hint mono">↑↓ to move · Enter to go · Esc to close</div>
-</div></div>
+</footer>
 
 <script type="module">
-/* page UI: kept apart from the figure's script, so a failure there can't break it */
-window.__uiReady = true;
+const $ = id => document.getElementById(id);
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-const behavior = reduce ? 'auto' : 'smooth';
+const narrow = matchMedia('(max-width: 760px)');
+const tune = new URLSearchParams(location.search); // for trying sizes while designing, e.g. ?steps=4000&hidden=64
+const num = (k, d) => tune.has(k) ? Number(tune.get(k)) : d;
+const css = k => getComputedStyle(document.documentElement).getPropertyValue(k).trim();
+const face = () => `${css('--face-weight')} 100px ${css('--face')}`; // each look has its own lettering for the network to learn
 
-// put the background's horizon on the hero's bottom line, whatever the screen size
-const heroBox = document.querySelector('.hero');
-const setHorizon = () => document.documentElement.style.setProperty('--horizon', Math.round(heroBox.getBoundingClientRect().bottom + scrollY) + 'px');
-setHorizon(); new ResizeObserver(setHorizon).observe(heroBox); addEventListener('resize', setHorizon);
-
-/* ---------- reveal + counters ---------- */
-const io = new IntersectionObserver(es => es.forEach(e => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: .15 });
-document.querySelectorAll('.reveal').forEach(el => io.observe(el));
-const co = new IntersectionObserver(es => es.forEach(e => { if (!e.isIntersecting) return; co.unobserve(e.target);
-  const end = +e.target.dataset.count, t0 = performance.now(), dur = reduce ? 0 : 1400;
-  (function step(now) { const p = dur ? Math.min(1, (now - t0) / dur) : 1; e.target.textContent = Math.round(end * (1 - Math.pow(1 - p, 3))); if (p < 1) requestAnimationFrame(step); })(t0);
-}), { threshold: .5 });
-document.querySelectorAll('[data-count]').forEach(el => { if (!reduce) el.textContent = '0'; co.observe(el); });
-document.querySelectorAll('tr.link').forEach(row => row.addEventListener('click', e => { if (!e.target.closest('a')) row.querySelector('a').click(); }));
-
-/* ---------- theme ---------- */
-const themeBtn = document.getElementById('theme');
-function syncThemeButton() {
-  const dark = document.documentElement.dataset.theme !== 'light';
-  themeBtn.textContent = dark ? 'Light' : 'Dark';
-  themeBtn.setAttribute('aria-label', dark ? 'Switch to light mode' : 'Switch to dark mode');
+// Draw the real lettering small, the way the page lays it out, and hand it over as ink values from 0 to 1.
+function lettering() {
+  const box = $('board').getBoundingClientRect(), aspect = box.width / box.height;
+  const W = Math.round(Math.sqrt(num('cells', 30000) * aspect)), H = Math.round(W / aspect);
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const ctx = c.getContext('2d', { willReadFrequently: true });
+  const up = css('--face-case') === 'uppercase', lines = (narrow.matches ? ['Jack', 'Curphey'] : ['Jack Curphey']).map(l => up ? l.toUpperCase() : l);
+  const FACE = face(), track = Number(css('--face-track'));
+  ctx.font = FACE; if ('letterSpacing' in ctx) ctx.letterSpacing = (track * 100) + 'px';
+  const m = ctx.measureText(up ? 'JACK CURPHEY' : 'Jack Curphey'), widest = Math.max(...lines.map(l => ctx.measureText(l).width));
+  const lead = .9, block = m.actualBoundingBoxAscent + m.actualBoundingBoxDescent + (lines.length - 1) * 100 * lead;
+  const size = Math.min(.8 * W / widest, .8 * H / block) * 100, k = size / 100;
+  ctx.font = FACE.replace('100px', size + 'px'); ctx.textAlign = 'center'; ctx.fillStyle = '#000';
+  if ('letterSpacing' in ctx) ctx.letterSpacing = (track * size) + 'px';
+  const top = (H - block * k) / 2 + m.actualBoundingBoxAscent * k;
+  lines.forEach((l, i) => ctx.fillText(l, W / 2, top + i * size * lead));
+  const px = ctx.getImageData(0, 0, W, H).data, target = new Float32Array(W * H);
+  for (let i = 0; i < target.length; i++) target[i] = px[i * 4 + 3] / 255;
+  return { target, W, H };
 }
-function setTheme(t) {
-  document.documentElement.dataset.theme = t;
-  try { localStorage.setItem('theme', t); } catch (e) {}
-  syncThemeButton();
-  dispatchEvent(new Event('themechange'));
-}
-const toggleTheme = () => setTheme(document.documentElement.dataset.theme === 'light' ? 'dark' : 'light');
-themeBtn.onclick = toggleTheme;
-syncThemeButton();
 
-/* ---------- command menu ---------- */
-const cmds = [
-  { label: 'Field Note 01 — Agent Inbox', tag: 'Go', run: () => document.getElementById('note-01').scrollIntoView({ behavior }) },
-  { label: 'Field Note 02 — Botsmith', tag: 'Go', run: () => document.getElementById('note-02').scrollIntoView({ behavior }) },
-  { label: 'Field Note 03 — Wheelhouse', tag: 'Go', run: () => document.getElementById('note-03').scrollIntoView({ behavior }) },
-  { label: 'Index', tag: 'Go', run: () => document.querySelector('.section-head').scrollIntoView({ behavior }) },
-  { label: 'GitHub', tag: 'Open', run: () => open('https://github.com/JackCurphey', '_blank') },
-  { label: 'Back to top', tag: 'Go', run: () => scrollTo({ top: 0, behavior }) },
-  { label: 'Switch light / dark mode', tag: 'Theme', run: toggleTheme },
-  { label: 'Copy link to this page', tag: 'Copy', run: () => navigator.clipboard?.writeText(location.href) },
-];
-const back = document.getElementById('cmdk'), input = document.getElementById('cmdk-in'), list = document.getElementById('cmdk-list');
-let shown = cmds, active = 0, lastFocus = null;
-function render() {
-  list.innerHTML = '';
-  shown.forEach((c, i) => {
-    const li = document.createElement('li');
-    li.id = 'cmd-' + i; li.setAttribute('role', 'option'); li.setAttribute('aria-selected', String(i === active));
-    if (i === active) li.className = 'active';
-    li.innerHTML = `<span>${c.label}</span><span class="mono">${c.tag}</span>`;
-    li.onclick = () => { close(); c.run(); };
-    list.append(li);
-  });
-  if (shown.length) input.setAttribute('aria-activedescendant', 'cmd-' + active); else input.removeAttribute('aria-activedescendant');
+function startNetwork() {
+  let worker;
+  try { worker = new Worker(new URL('./net.mjs', import.meta.url), { type: 'module' }); }
+  catch { document.documentElement.classList.remove('learning'); return; } // no worker: the plain heading stays
+  const canvas = $('drawing'), ctx = canvas.getContext('2d'), line = $('curve').querySelector('polyline');
+  let last = null; // the latest drawing, kept so it can be redrawn when the window changes size
+  const maxSteps = num('steps', 2400);
+  let id = 0, losses = [], shape = narrow.matches;
+
+  function begin() {
+    const { target, W, H } = lettering();
+    // one dot every 4 to 8 pixels, depending on how wide the box is
+    const box = $('board').getBoundingClientRect(), pitch = Math.min(8, Math.max(4, box.width / 190));
+    const cols = Math.round(box.width / pitch), rows = Math.round(cols * H / W);
+    losses = []; line.setAttribute('points', '');
+    $('verb').textContent = 'is learning'; $('of').textContent = maxSteps.toLocaleString('en-GB');
+    worker.postMessage({
+      type: 'start', id: ++id, target, W, H, maxSteps, seed: num('seed', (Math.random() * 2 ** 32) >>> 0),
+      net: { hidden: num('hidden', 24), F: num('f', 4), lr: num('lr', .01), spread: num('spread', .6), cells: (tune.get('levels') ?? '4,8,16,32').split(',').map(Number) },
+      seconds: num('seconds', 8), cols, rows, every: 50,
+    });
+  }
+
+  // The drawing is a field of dots. Each dot's size is the network's answer for that spot: no ink, no dot;
+  // certain of ink, a dot that touches its neighbours; unsure, something in between.
+  function paint() {
+    if (!last) return;
+    const { cols, rows, ink } = last, box = canvas.getBoundingClientRect(), dpr = Math.min(devicePixelRatio || 1, 2);
+    const cw = Math.round(box.width * dpr), ch = Math.round(box.height * dpr);
+    if (canvas.width !== cw || canvas.height !== ch) { canvas.width = cw; canvas.height = ch; }
+    const px = cw / cols, py = ch / rows, full = Math.min(px, py) * Number(css('--dot-full')), square = css('--dot-shape') === 'square';
+    ctx.clearRect(0, 0, cw, ch); ctx.fillStyle = css('--dot'); ctx.beginPath();
+    for (let y = 0, k = 0; y < rows; y++) for (let x = 0; x < cols; x++, k++) {
+      const r = ink[k] * full; if (r < .35) continue;
+      const cx = (x + .5) * px, cy = (y + .5) * py;
+      if (square) ctx.rect(cx - r, cy - r, r * 2, r * 2); else { ctx.moveTo(cx + r, cy); ctx.arc(cx, cy, r, 0, 6.2832); }
+    }
+    ctx.fill();
+  }
+  addEventListener('resize', paint);
+
+  worker.onmessage = ({ data }) => {
+    clearTimeout(waiting);
+    if (data.id !== id) return; // a drawing from a run that has since been restarted
+    last = data; paint();
+    $('run').hidden = false;
+    $('params').textContent = data.params.toLocaleString('en-GB');
+    $('step').textContent = data.step.toLocaleString('en-GB');
+    $('loss').textContent = data.loss.toFixed(4);
+    if (data.done) $('verb').textContent = 'learned';
+    // the curve: every loss this run has reported, on a log scale so the long tail still shows
+    losses.push([data.step, Math.log(data.loss)]);
+    const ys = losses.map(l => l[1]), lo = Math.min(...ys), hi = Math.max(...ys), span = hi - lo || 1;
+    line.setAttribute('points', losses.map(([s, y]) => `${(s / maxSteps * 200).toFixed(1)},${(2 + (hi - y) / span * 36).toFixed(1)}`).join(' '));
+  };
+  const giveUp = () => { document.documentElement.classList.remove('learning'); $('run').hidden = true; worker.terminate(); }; // back to the plain heading
+  worker.onerror = giveUp;
+  const waiting = setTimeout(giveUp, 6000); // nothing drawn after six seconds: something is wrong
+
+  $('again').addEventListener('click', begin);
+  new IntersectionObserver(([e]) => worker.postMessage({ type: e.isIntersecting ? 'resume' : 'pause' })).observe($('top'));
+  document.addEventListener('visibilitychange', () => worker.postMessage({ type: document.hidden ? 'pause' : 'resume' }));
+  narrow.addEventListener('change', () => { if (narrow.matches !== shape) { shape = narrow.matches; begin(); } }); // one line became two, or back
+  const go = () => (document.fonts?.load(face(), 'Jack Curphey') ?? Promise.resolve()).then(begin, begin);
+  go();
 }
-function openMenu() { lastFocus = document.activeElement; back.classList.add('open'); input.value = ''; shown = cmds; active = 0; render(); input.focus(); }
-function close() { back.classList.remove('open'); lastFocus?.focus(); }
-input.addEventListener('input', () => { const q = input.value.toLowerCase(); shown = cmds.filter(c => c.label.toLowerCase().includes(q)); active = 0; render(); });
-addEventListener('keydown', e => {
-  if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === 'k') { e.preventDefault(); back.classList.contains('open') ? close() : openMenu(); return; }
-  if (!back.classList.contains('open')) return;
-  if (e.key === 'Escape') close();
-  if (e.key === 'Tab') { e.preventDefault(); input.focus(); }
-  if (!shown.length) return;
-  if (e.key === 'ArrowDown') { active = (active + 1) % shown.length; render(); e.preventDefault(); }
-  if (e.key === 'ArrowUp') { active = (active - 1 + shown.length) % shown.length; render(); e.preventDefault(); }
-  if (e.key === 'Enter' && shown[active]) { const c = shown[active]; close(); c.run(); }
-});
-back.addEventListener('click', e => { if (e.target === back) close(); });
-document.getElementById('kbtn').onclick = openMenu;
+
+if (!reduce) startNetwork(); else document.documentElement.classList.remove('learning');
 </script>
-<script type="module">
-const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-/* ---------- Fig. 1: gradient descent sets how noisy the name is ----------
-   A ball rolls down a made-up loss surface by momentum gradient descent, drawn as a wireframe on a plain canvas.
-   Its loss sets the noise level (sigma) of the name and bio. The heading and bio stay real text: this script measures
-   each word where the page put it, draws it into a hidden mask and samples it into particles. A particle sits between
-   its letter and a noise point anywhere on the screen: high loss spreads the dots out, zero loss puts every dot on its
-   letter, like an image model's reverse diffusion. Clicking the surface drops the ball there; dragging sideways turns it. */
-const canvas = document.getElementById('noise'), hero = document.querySelector('.hero'), descent = document.getElementById('descent');
-const ctx = canvas.getContext('2d'), dctx = descent.getContext('2d'), readout = document.getElementById('tstep');
-const cssVar = n => getComputedStyle(document.documentElement).getPropertyValue(n).trim();
-let ink, accent;
-function colours() { ink = cssVar('--ink'); accent = cssVar('--accent'); }
-colours();
-
-// A made-up loss surface with a deep valley, a shallower one, a hill and some ripples (Fig. 1 of 7 Dec)
-function loss(x, y) {
-  return .07 * (x * x + y * y)
-    - 1.25 * Math.exp(-((x - 1.25) ** 2 + (y + .85) ** 2) / .9)
-    - .95 * Math.exp(-((x + 1.35) ** 2 + (y - 1.05) ** 2) / .7)
-    + .7 * Math.exp(-((x + .2) ** 2 + (y + .1) ** 2) / .6)
-    + .06 * Math.sin(2.3 * x) * Math.cos(2.1 * y);
-}
-function gradient(x, y) {
-  const h = 1e-4; return [(loss(x + h, y) - loss(x - h, y)) / (2 * h), (loss(x, y + h) - loss(x, y - h)) / (2 * h)];
-}
-// The name's noise level for a loss: 0 (every dot on its letter) at zero loss, 1 (spread over the screen) from 1.4 up
-function sigmaFor(l) {
-  return Math.min(1, Math.pow(Math.max(0, l) / 1.4, 1.6));
-}
-
-const SPAN = 3, Z = .9, ZB = -1.25, MAX = 260, LR = .06, BETA = .86, STEP_MS = 35, TILT = 1.0, CAM = 16, G = 60;
-const HZ = []; let lossMin = Infinity, zTop = ZB; // surface heights on a 61 x 61 grid
-let mx = 0, my = 0;
-for (let i = 0; i <= G; i++) { HZ.push([]); for (let j = 0; j <= G; j++) { const l = loss(-SPAN + i * .1, -SPAN + j * .1); HZ[i].push(l * Z); if (l < lossMin) { lossMin = l; mx = -SPAN + i * .1; my = -SPAN + j * .1; } zTop = Math.max(zTop, l * Z); } }
-for (let k = 0; k < 400; k++) { const [gx, gy] = gradient(mx, my); mx -= .05 * gx; my -= .05 * gy; } // the grid only gets near the lowest point: slide to it, so the readout ends at 0.000
-lossMin = Math.min(lossMin, loss(mx, my));
-
-// the descent: momentum gradient descent from where the ball was dropped
-let run;
-function newRun(x, y) { run = { x, y, vx: 0, vy: 0, n: 0, done: false, trail: [[x, y]] }; }
-function step() {
-  const [gx, gy] = gradient(run.x, run.y);
-  run.vx = BETA * run.vx - LR * gx; run.vy = BETA * run.vy - LR * gy;
-  run.x = Math.max(-SPAN, Math.min(SPAN, run.x + run.vx)); run.y = Math.max(-SPAN, Math.min(SPAN, run.y + run.vy));
-  run.n++; run.trail.push([run.x, run.y]);
-  if (run.n >= MAX - 1 || (Math.hypot(gx, gy) < 2e-3 && Math.hypot(run.vx, run.vy) < 1e-3)) run.done = true;
-}
-// The first ball starts high up (loss 0.9 or more) somewhere that rolls into the deepest valley, so the name ends exact
-function firstStart() {
-  for (let k = 0; k < 80; k++) {
-    const x = (Math.random() * 2 - 1) * 2.7, y = (Math.random() * 2 - 1) * 2.7;
-    if (loss(x, y) - lossMin < .9) continue;
-    newRun(x, y); while (!run.done) step();
-    if (loss(run.x, run.y) - lossMin < .01) return [x, y];
-  }
-  return [2.6, 2.4];
-}
-function dropAt(x, y) { newRun(x, y); if (reduce) while (!run.done) step(); wake(); }
-
-// a small perspective view: turn by yaw, tilt by TILT, then fit every angle of turn inside the canvas
-let yaw = .6, view = { s: 1, cx: 0, cy: 0 }, fw = 0, fh = 0, fdpr = 1;
-const ct = Math.cos(TILT), st = Math.sin(TILT);
-function project(x, y, z, a = yaw) {
-  const c = Math.cos(a), s = Math.sin(a), xr = x * c - y * s, yr = x * s + y * c;
-  const up = yr * ct + z * st, far = yr * st - z * ct, f = CAM / (CAM + far);
-  return [view.cx + view.s * xr * f, view.cy - view.s * up * f, far];
-}
-function fit() {
-  fdpr = Math.min(devicePixelRatio || 1, 2);
-  const r = descent.getBoundingClientRect(); fw = r.width; fh = r.height;
-  descent.width = Math.round(fw * fdpr); descent.height = Math.round(fh * fdpr);
-  view = { s: 1, cx: 0, cy: 0 };
-  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity; const E = SPAN + .25;
-  for (let a = 0; a < 48; a++) for (const x of [-E, E]) for (const y of [-E, E]) for (const z of [ZB, zTop + .2]) {
-    const [px, py] = project(x, y, z, a / 48 * Math.PI * 2);
-    x0 = Math.min(x0, px); x1 = Math.max(x1, px); y0 = Math.min(y0, py); y1 = Math.max(y1, py);
-  }
-  const side = 16, cap = 48, s = Math.max(1, Math.min((fw - 2 * side) / (x1 - x0), (fh - 2 * cap) / (y1 - y0))); // clear of the captions
-  view = { s, cx: fw / 2 - s * (x0 + x1) / 2, cy: fh / 2 - s * (y0 + y1) / 2 };
-}
-function drawFigure() {
-  const c = dctx; c.setTransform(fdpr, 0, 0, fdpr, 0, 0); c.clearRect(0, 0, fw, fh);
-  c.strokeStyle = ink; c.lineWidth = 1;
-  for (let k = 0; k <= G; k += 2) for (const along of [0, 1]) { // wireframe: every other grid line each way, every tenth darker
-    c.globalAlpha = k % 10 ? .2 : .5; c.beginPath();
-    for (let s = 0; s <= G; s++) { const i = along ? k : s, j = along ? s : k, [px, py] = project(-SPAN + i * .1, -SPAN + j * .1, HZ[i][j]); s ? c.lineTo(px, py) : c.moveTo(px, py); }
-    c.stroke();
-  }
-  c.globalAlpha = .25; c.beginPath(); // the base plate, with tick marks like a plate in a manual
-  [[-SPAN, -SPAN], [SPAN, -SPAN], [SPAN, SPAN], [-SPAN, SPAN], [-SPAN, -SPAN]].forEach(([x, y], i) => { const [px, py] = project(x, y, ZB); i ? c.lineTo(px, py) : c.moveTo(px, py); });
-  for (let i = 0; i <= 12; i++) { const t = -SPAN + i / 2, l = i % 2 ? .1 : .22;
-    for (const [a, b] of [[[t, -SPAN], [t, -SPAN - l]], [[-SPAN, t], [-SPAN - l, t]], [[t, SPAN], [t, SPAN + l]], [[SPAN, t], [SPAN + l, t]]]) {
-      const p = project(a[0], a[1], ZB), q = project(b[0], b[1], ZB); c.moveTo(p[0], p[1]); c.lineTo(q[0], q[1]); } }
-  c.stroke();
-  c.globalAlpha = .9; c.setLineDash([3, 3]); c.beginPath(); // the path so far
-  run.trail.forEach(([x, y], i) => { const [px, py] = project(x, y, loss(x, y) * Z + .06); i ? c.lineTo(px, py) : c.moveTo(px, py); });
-  c.stroke(); c.setLineDash([]);
-  const z = loss(run.x, run.y) * Z, [bx, by] = project(run.x, run.y, z + .06), [dx, dy] = project(run.x, run.y, ZB);
-  c.globalAlpha = .3; c.beginPath(); c.moveTo(bx, by); c.lineTo(dx, dy); c.stroke();
-  c.globalAlpha = 1; c.fillStyle = accent; c.beginPath(); c.arc(bx, by, 5, 0, 7); c.fill();
-  readout.textContent = 'Step ' + String(run.n).padStart(3, '0') + ' / loss ' + Math.max(0, loss(run.x, run.y) - lossMin).toFixed(3);
-}
-
-// The surface point under the pointer: of the grid points within 14 px, the one nearest the viewer
-function surfaceAt(e) {
-  const r = descent.getBoundingClientRect(), mx = e.clientX - r.left, my = e.clientY - r.top; let best = null;
-  for (let i = 0; i <= G; i++) for (let j = 0; j <= G; j++) {
-    const x = -SPAN + i * .1, y = -SPAN + j * .1, [px, py, far] = project(x, y, HZ[i][j]);
-    if (Math.hypot(px - mx, py - my) < 14 && (!best || far < best[2])) best = [x, y, far];
-  }
-  return best;
-}
-let drag = null, moved = 0;
-descent.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY, e.clientX]; moved = 0; descent.setPointerCapture(e.pointerId); });
-descent.addEventListener('pointermove', e => {
-  if (drag) {
-    moved = Math.max(moved, Math.hypot(e.clientX - drag[0], e.clientY - drag[1]));
-    if (moved > 5) { descent.style.cursor = 'grabbing'; yaw += (e.clientX - drag[2]) * .006; drag[2] = e.clientX; wake(); }
-  } else if (e.pointerType === 'mouse') descent.style.cursor = surfaceAt(e) ? 'crosshair' : 'grab';
-});
-descent.addEventListener('pointerup', e => { if (drag && moved < 6) { const p = surfaceAt(e); if (p) dropAt(p[0], p[1]); } drag = null; descent.style.cursor = ''; });
-descent.addEventListener('pointercancel', () => { drag = null; });
-
-// The name and bio as particles (not with reduced motion: then they stay plain text)
-let names = null, g = 1;
-if (ctx && !reduce) start();
-
-function start() {
-function gauss() { let u = 0, v = 0; while (!u) u = Math.random(); while (!v) v = Math.random(); return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v); }
-const JITTER = 18; // how far a dot wanders from its letter at full noise, before the far spread (CSS px)
-let W = 0, H = 0, dpr = 1, P = [], built = false;
-
-// Every word of an element, as boxes in canvas pixels (CSS px)
-function words(el) {
-  const c = canvas.getBoundingClientRect(), out = [], walk = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
-  for (let node; (node = walk.nextNode());) for (const m of node.data.matchAll(/\S+/g)) {
-    const r = document.createRange(); r.setStart(node, m.index); r.setEnd(node, m.index + m[0].length);
-    const q = r.getBoundingClientRect(); if (q.width) out.push({ text: m[0], x: q.left - c.left, y: q.top - c.top, w: q.width, h: q.height });
-  }
-  return out;
-}
-function build() {
-  dpr = Math.min(devicePixelRatio || 1, 2);
-  const r = canvas.getBoundingClientRect(); W = r.width; H = r.height;
-  canvas.width = Math.round(W * dpr); canvas.height = Math.round(H * dpr);
-  const old = P; P = [];
-  const phone = innerWidth <= 860;
-  // [element, sample spacing in mask pixels, mask pixels per CSS px, particle size]: the bio is sampled finely so thin strokes survive
-  for (const [el, step, res, size] of [[hero.querySelector('h1'), phone ? 3 : 4, 1, 2.2], [hero.querySelector('.lede'), 1, 2, .7]]) {
-    const ws = words(el); if (!ws.length) continue;
-    const x0 = Math.floor(Math.min(...ws.map(w => w.x))) - 4, y0 = Math.floor(Math.min(...ws.map(w => w.y))) - 4;
-    const mw = Math.ceil(Math.max(...ws.map(w => w.x + w.w)) - x0) + 8, mh = Math.ceil(Math.max(...ws.map(w => w.y + w.h)) - y0) + 8;
-    const m = document.createElement('canvas'); m.width = mw * res; m.height = mh * res;
-    const mc = m.getContext('2d', { willReadFrequently: true }), cs = getComputedStyle(el);
-    mc.font = `${cs.fontWeight} ${cs.fontSize} ${cs.fontFamily}`; if ('letterSpacing' in mc) mc.letterSpacing = cs.letterSpacing;
-    mc.textBaseline = 'alphabetic'; mc.scale(res, res);
-    for (const w of ws) mc.fillText(w.text, w.x - x0, w.y - y0 + mc.measureText(w.text).fontBoundingBoxAscent, w.w + 1);
-    const d = mc.getImageData(0, 0, m.width, m.height).data;
-    for (let y = 0; y < m.height; y += step) for (let x = 0; x < m.width; x += step) if (d[(y * m.width + x) * 4 + 3] > 110) {
-      const p = old[P.length]; // keep noise points across a resize, so nothing jumps
-      P.push({ tx: x0 + x / res, ty: y0 + y / res, size, fx: p ? p.fx : W / 2 + gauss() * W * .3, fy: p ? p.fy : H / 2 + gauss() * H * .3,
-        jx: p ? p.jx : gauss(), jy: p ? p.jy : gauss(), k: p ? p.k : .03 + Math.random() * .2 });
-    }
-  }
-  if (!built) { built = true; document.documentElement.classList.add('diffusing'); }
-  wake();
-}
-// Each dot: its letter, plus a small wander that grows with sigma, plus the far noise point weighted by sigma squared,
-// so a little loss blurs the name and a lot scatters it. A dot turns from accent (noisy) to ink (settled) below its own threshold.
-names = sigma => {
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0); ctx.clearRect(0, 0, W, H);
-  const far = sigma * sigma, near = sigma * JITTER;
-  for (const pass of [0, 1]) {
-    ctx.fillStyle = pass ? ink : accent; ctx.globalAlpha = pass ? 1 : .8;
-    for (const p of P) {
-      const noisy = sigma > p.k; if (noisy !== !pass) continue;
-      const z = noisy ? 1.6 : p.size, x = p.tx + (p.fx - p.tx) * far + p.jx * near, y = p.ty + (p.fy - p.ty) * far + p.jy * near;
-      ctx.fillRect(x - z / 2, y - z / 2, z, z);
-    }
-  }
-  ctx.globalAlpha = 1;
-};
-document.fonts?.ready.then(() => build());
-addEventListener('resize', () => built && build());
-new ResizeObserver(() => built && build()).observe(hero);
-}
-
-// One loop draws both: the ball takes a step every 35 ms, and the name's noise eases toward the ball's loss
-let onScreen = true, running = false, last = 0, acc = 0;
-function draw() { drawFigure(); if (names) names(g); }
-function wake() { if (reduce) { draw(); return; } if (!running && onScreen) { running = true; last = performance.now(); acc = 0; requestAnimationFrame(frame); } }
-function frame(now) {
-  const dt = Math.min(250, now - last); last = now;
-  for (acc += dt; acc >= STEP_MS; acc -= STEP_MS) if (!run.done) step();
-  const target = sigmaFor(loss(run.x, run.y) - lossMin);
-  g += (target - g) * (1 - Math.exp(-dt / 220)); if (Math.abs(target - g) < .002) g = target;
-  draw();
-  const moving = !run.done || g !== target;
-  if (!moving) { running = false; return; } // the ball has settled and so has the name: stop until the next drop or turn
-  if (onScreen) requestAnimationFrame(frame); else running = false;
-}
-new IntersectionObserver(([e]) => { onScreen = e.isIntersecting; if (onScreen) wake(); }).observe(hero);
-addEventListener('themechange', () => { colours(); if (reduce) draw(); else { running = false; wake(); } });
-addEventListener('resize', () => { fit(); wake(); });
-new ResizeObserver(() => { fit(); if (reduce) draw(); else { running = false; wake(); } }).observe(descent);
-
-const [sx, sy] = firstStart(); newRun(sx, sy);
-if (reduce) while (!run.done) step();
-fit(); wake();
+<script>
+// The ribbon of light drifts a little toward the pointer.
+(() => {
+  const stage = document.querySelector('.band');
+  if (!stage || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  let tx = 0, ty = 0, x = 0, y = 0, raf = 0;
+  const frame = () => {
+    x += (tx - x) * .08; y += (ty - y) * .08;
+    stage.style.setProperty('--ox', (x * 46).toFixed(1) + 'px'); stage.style.setProperty('--oy', (y * 34).toFixed(1) + 'px');
+    raf = Math.abs(tx - x) + Math.abs(ty - y) > .002 ? requestAnimationFrame(frame) : 0;
+  };
+  const aim = (nx, ny) => { tx = nx; ty = ny; if (!raf) raf = requestAnimationFrame(frame); };
+  addEventListener('pointermove', e => {
+    const b = stage.getBoundingClientRect(), half = Math.max(innerWidth, innerHeight) / 2;
+    const clamp = v => Math.max(-1, Math.min(1, v));
+    aim(clamp((e.clientX - (b.left + b.width / 2)) / half), clamp((e.clientY - (b.top + b.height / 2)) / half));
+  }, { passive: true });
+  document.addEventListener('pointerleave', () => aim(0, 0));
+})();
 </script>
 </body>
 </html>

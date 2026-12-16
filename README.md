@@ -1,10 +1,13 @@
 # jackcurphey.com
 
-Jack Curphey's portfolio: one static page in a "field manual" style. It's served by
-GitHub Pages from `master`, with no build step. The design is in
-`docs/superpowers/specs/2026-12-06-field-manual-design.md`.
+Jack Curphey's portfolio: one static page, served by GitHub Pages from `master`, with
+no build step. The name at the top is drawn, as a field of dots, by a small neural network (`net.mjs`)
+that trains in the visitor's browser on each visit. The design is in
+`docs/superpowers/specs/2026-12-16-fable-draft-design.md`.
 
-The 2022 site is kept, unchanged, in `archive/2022/`.
+Older versions are kept, unchanged, in `archive/`: the 2022 site in `archive/2022/`,
+and the "field manual" page of December 2026, with its checks, in
+`archive/2026-12-field-manual/`.
 
 ## Preview locally
 
@@ -12,33 +15,33 @@ The 2022 site is kept, unchanged, in `archive/2022/`.
 python3 -m http.server 8000
 ```
 
-Then open http://localhost:8000.
+Then open http://localhost:8000. Opening `index.html` straight from the folder shows the
+name as plain text, because a browser won't start the network from a `file:` address.
 
 ## Checks
 
 ```bash
 node --test tests/site.test.mjs
-TWEET_INBOX=~/tweet-inbox node --test tests/counts.test.mjs
+TWEET_INBOX=~/tweet-inbox BOTSMITH=<botsmith folder> WHEELHOUSE=<wheelhouse folder> node --test tests/counts.test.mjs
 ```
 
-- `site.test.mjs` checks four things: that no placeholder text is left, that every
-  link works, that the page reads without JavaScript, and that Fig. 1 is the dithered
-  landscape, with no three.js.
-  It stays red while a placeholder box is on the page, and that's deliberate.
-- `counts.test.mjs` runs the Agent Inbox tests (still in the `~/tweet-inbox` folder) and checks that the numbers on the
-  page match them. It fails if `TWEET_INBOX` isn't set.
+- `site.test.mjs` checks the page (it reads without JavaScript, every link works, nothing
+  private, no number typed into the network's readout) and the network itself (training
+  really lowers the loss, and the parameter count is the number of trained weights).
+- `counts.test.mjs` runs the projects' own tests and checks that the numbers on the page
+  match them. It fails if the three folders aren't set.
 
 ## Adding a project
 
-Each project is a "field note". To add note 0N:
+1. In `index.html`, copy a whole `<article id="...">` block, paste it below the last one,
+   and give it a new id.
+2. Fill in the name, the kind and year, the description, the three parts, and the
+   `<dl>` rows.
+3. Every fact needs a real source. A number that can go stale gets `data-count` and
+   `data-source`, and a matching check in `tests/counts.test.mjs`.
+4. Run the checks.
 
-1. In `index.html`, copy the whole `<article class="note" id="note-01">` block,
-   paste it below, and change the id to `note-0N`. Then change the "Field Note
-   01 / 01" labels (and update the "/ 0N" total on the earlier notes).
-2. In the Index table, turn the empty row into the project:
-   `<tr class="link" data-go="#note-0N">`, with its number, name, kind and year.
-   Then add a new empty row below it for the next one.
-3. In the `cmds` list in the script near the bottom, add a
-   `{ label: 'Field Note 0N — Name', … }` entry.
-4. Update the "Notes" number in the hero and the "N entries" label above the Index.
-5. Every fact on the note needs a real source. Run the checks.
+## Trying network settings
+
+Add these to the address while previewing: `?steps=`, `?seconds=`, `?levels=4,8,16,32`,
+`?hidden=`, `?seed=`. They only change that one page load.
