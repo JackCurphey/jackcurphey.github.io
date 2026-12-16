@@ -180,3 +180,22 @@ Grain instead of dither (2026-12-16, Jack: "maybe instead of a dither effect I m
 Grain attached to the page (2026-12-16, Jack: "make the grain look follow the page so that it doesn't look just like a filter on top"): the grain layer is positioned over the whole document, not fixed to the screen, so it scrolls with the content. Measured: grain layer height equals page height at 375 and 1440 wide. Tests 15/15, check changed first and watched failing.
 
 Grain under the text (2026-12-16, Jack: "Grain under text"): the grain layer moves below the content (z-index -1), above the page colour and ribbon. The top section no longer isolates its layers, so one grain layer covers both. Sweep clean at 375, 1024, 1440, 1920, 2560; ribbon still moves with the pointer; tests 15/15.
+
+## Scroll parallax, 2026-12-16
+
+Jack: "add a small parallax so the background moves slightly different from the foreground".
+
+- The ribbon slides down inside its layer at a quarter of the scroll speed, so it moves slower than the text. The offset stops growing once the top section has scrolled away.
+- The fade and the grain do not move; the ribbon fades out as it reaches the fade.
+- Off under reduce-motion (same early return as the pointer drift).
+- First version throttled with requestAnimationFrame; changed to set the value straight from the scroll event after a stale reading. The stale reading turned out to be the hidden preview pane running at 2 frames a second, but the simpler version stays.
+- Tests 16/16 (new check watched failing first). Sweep clean at 375, 1440, 2560 with the first version; handler values checked at 1440 after the change.
+
+## One section, no line, 2026-12-16
+
+Jack, with a screenshot: "there is still a pretty distinct line where the fade stops", smooth it or extend the top so it "all looks like one section".
+
+- Cause: the colour and ribbon shared one layer that the top section cut off at its bottom edge, and the fade was one straight ramp. When the pointer pushed the layer down, the cut landed on colour that had not fully faded.
+- The colour is now its own layer. It runs on for another 90% of the top section height below it and fades on a long S-shaped ramp, so it reaches behind the Projects heading and the first project.
+- The ribbon keeps its own layer and fades sooner, on the same kind of ramp. The top section no longer cuts either layer off vertically (sideways only).
+- Tests 16/16 (check changed first and watched failing). Sweep clean at 375, 1024, 1440, 1920, 2560. Checked by eye at 1440 with the pointer low and the page scrolled, the case that drew the line.
